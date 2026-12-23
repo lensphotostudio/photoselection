@@ -32,14 +32,21 @@ function setClientTab(tab) {
     document.getElementById('ctab-' + tab)?.classList.remove('hidden');
     document.querySelectorAll('.ctab-btn').forEach(b => {
         const act = b.getAttribute('data-ctab') === tab;
-        b.className = act ? 'ctab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white' : 'ctab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200';
+        b.className = act ? 'ctab-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-600 text-white' : 'ctab-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200';
     });
+    if (tab === 'summary') renderClientSummaryTab();
     renderClientExtraTabs();
     lucide.createIcons();
 }
 
 function setClientPhotoFilter(f) {
     clientPhotoFilter = f;
+    document.querySelectorAll('.pfilter-btn').forEach(b => {
+        const act = b.getAttribute('data-pfilter') === f;
+        b.className = act
+            ? 'pfilter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-600 text-white transition'
+            : 'pfilter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+    });
     renderClientGallery();
 }
 
@@ -49,7 +56,6 @@ function openClientGallery() {
     document.getElementById('adminApp').classList.add('hidden');
     document.getElementById('clientApp').classList.remove('hidden');
 
-    // Alt bara canlı geri sayım rozeti ekle (yoksa)
     const bottomBar = document.querySelector('#clientBottomBar > div');
     if (bottomBar && !document.getElementById('bottomLockCountdown')) {
         const span = document.createElement('span');
@@ -59,7 +65,57 @@ function openClientGallery() {
     }
 
     setClientTab('photos');
-    renderClientGallery();
+    setClientPhotoFilter('all');
+}
+
+function renderClientSummaryTab() {
+    const c = getClient();
+    const wrap = document.getElementById('clientSummaryContent');
+    if (!c || !wrap) return;
+    const selectedCodes = c.selected || [];
+    const notes = c.notes || [];
+    const selectedPhotos = activeCustomerPhotos.filter(p => selectedCodes.includes(p.code));
+
+    wrap.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="p-4 rounded-2xl bg-brand-50 border border-brand-100">
+                <div class="text-[11px] font-semibold text-brand-700">Seçilen Fotoğraf</div>
+                <div class="text-2xl font-extrabold text-brand-900 mt-0.5">${selectedCodes.length} / ${c.quota}</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-100">
+                <div class="text-[11px] font-semibold text-indigo-700">Albüm Kapağı</div>
+                <div class="text-sm font-mono font-bold text-indigo-900 mt-1">${escapeHtml(c.coverCode || 'Henüz seçilmedi')}</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100">
+                <div class="text-[11px] font-semibold text-emerald-700">Kanvas Tablo</div>
+                <div class="text-sm font-mono font-bold text-emerald-900 mt-1">${escapeHtml(c.canvasCode || 'Henüz seçilmedi')}</div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+            <h3 class="text-sm font-bold text-slate-900">Seçtiğim Fotoğraflar (${selectedCodes.length})</h3>
+            ${selectedPhotos.length ? `
+                <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2.5">
+                    ${selectedPhotos.map(p => `
+                        <div class="rounded-xl border border-slate-200 overflow-hidden bg-slate-50">
+                            <img src="${p.url}" alt="${escapeHtml(p.filename)}" loading="lazy" class="w-full aspect-[4/3] object-cover">
+                            <div class="p-1.5 text-[10px] font-mono font-bold text-slate-700 truncate text-center">${escapeHtml(p.filename)}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            ` : `<div class="text-xs text-slate-400 py-4 text-center">Henüz fotoğraf seçmediniz.</div>`}
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5">
+            <h3 class="text-sm font-bold text-slate-900">Bıraktığım Notlar (${notes.length})</h3>
+            ${notes.length ? notes.map(n => `
+                <div class="p-3 rounded-xl bg-amber-50/60 border border-amber-200 flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3 text-xs">
+                    <span class="font-mono font-bold text-amber-900 shrink-0">${escapeHtml(n.code)}</span>
+                    <span class="text-slate-700">${escapeHtml(n.text)}</span>
+                </div>
+            `).join('') : `<div class="text-xs text-slate-400 py-4 text-center">Henüz not bırakmadınız.</div>`}
+        </div>
+    `;
 }
 
 function renderClientExtraTabs() {
@@ -130,21 +186,21 @@ function renderClientGallery() {
         return `<div class="bg-white rounded-2xl overflow-hidden border ${isSel ? 'border-brand-500 ring-2 ring-brand-500/20' : 'border-slate-200'} shadow-sm">
             <div onclick="openLightbox(${idx})" class="relative aspect-[4/3] bg-slate-100 cursor-zoom-in overflow-hidden">
                 <img src="${p.url}" alt="${escapeHtml(p.filename)}" loading="lazy" decoding="async" class="w-full h-full object-cover">
-                <div class="absolute top-2 left-2 flex flex-wrap gap-1">
-                    ${hasNote ? '<span class="px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-bold">Notlu</span>' : ''}
-                    ${isCover ? '<span class="px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-bold">Kapak</span>' : ''}
-                    ${isCanvas ? '<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold">Kanvas</span>' : ''}
+                <div class="absolute top-1.5 left-1.5 flex flex-wrap gap-1">
+                    ${hasNote ? '<span class="px-1.5 py-0.5 rounded-full bg-amber-500 text-white text-[9px] font-bold">Notlu</span>' : ''}
+                    ${isCover ? '<span class="px-1.5 py-0.5 rounded-full bg-indigo-600 text-white text-[9px] font-bold">Kapak</span>' : ''}
+                    ${isCanvas ? '<span class="px-1.5 py-0.5 rounded-full bg-emerald-600 text-white text-[9px] font-bold">Kanvas</span>' : ''}
                 </div>
             </div>
-            <div class="p-3 space-y-2">
-                <div class="flex items-center justify-between gap-2">
-                    <span class="font-mono text-xs font-bold text-slate-700 truncate">${escapeHtml(p.filename)}</span>
-                    ${canEdit ? `<button onclick="toggleClientPhoto('${escapeHtml(p.code)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${isSel ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${isSel ? 'Seçildi' : 'Seç'}</button>` : ''}
+            <div class="p-2 sm:p-3 space-y-1.5 sm:space-y-2">
+                <div class="flex items-center justify-between gap-1.5">
+                    <span class="font-mono text-[10px] sm:text-xs font-bold text-slate-700 truncate">${escapeHtml(p.filename)}</span>
+                    ${canEdit ? `<button onclick="toggleClientPhoto('${escapeHtml(p.code)}')" class="px-2 py-1 rounded-lg text-[10px] sm:text-[11px] font-bold shrink-0 ${isSel ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${isSel ? 'Seçildi' : 'Seç'}</button>` : ''}
                 </div>
                 ${canEdit ? `
-                <div class="flex items-center gap-1.5 pt-1 border-t border-slate-100">
-                    <button type="button" onclick="toggleCoverOrCanvas('${escapeHtml(p.code)}', 'cover')" class="flex-1 py-1 rounded-lg text-[10px] font-bold border transition ${isCover ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-indigo-50'}">Albüm Kapağı</button>
-                    <button type="button" onclick="toggleCoverOrCanvas('${escapeHtml(p.code)}', 'canvas')" class="flex-1 py-1 rounded-lg text-[10px] font-bold border transition ${isCanvas ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-emerald-50'}">Kanvas Tablo</button>
+                <div class="flex items-center gap-1 pt-1 border-t border-slate-100">
+                    <button type="button" onclick="toggleCoverOrCanvas('${escapeHtml(p.code)}', 'cover')" class="flex-1 py-1 rounded-lg text-[9px] sm:text-[10px] font-bold border transition ${isCover ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-indigo-50'}">Kapak</button>
+                    <button type="button" onclick="toggleCoverOrCanvas('${escapeHtml(p.code)}', 'canvas')" class="flex-1 py-1 rounded-lg text-[9px] sm:text-[10px] font-bold border transition ${isCanvas ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-emerald-50'}">Kanvas</button>
                 </div>` : ''}
             </div>
         </div>`;
@@ -176,6 +232,18 @@ async function saveSelectionToBackend(finalize = false) {
     }
 }
 
+function updateLightboxSelectButton() {
+    const p = activeCustomerPhotos[lightboxIndex];
+    const c = getClient();
+    const btn = document.getElementById('lbSelectBtn');
+    if (!p || !c || !btn) return;
+    const isSel = (c.selected || []).includes(p.code);
+    btn.textContent = isSel ? 'Seçildi' : 'Seç';
+    btn.className = isSel
+        ? 'px-4 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white border border-brand-500 shadow-sm transition shrink-0'
+        : 'px-4 py-2 rounded-xl text-xs font-bold bg-white/15 text-white border border-white/25 hover:bg-white/25 transition shrink-0';
+}
+
 async function toggleClientPhoto(code) {
     const c = getClient();
     if (!c || c.locked || isGuestMode) return;
@@ -190,6 +258,7 @@ async function toggleClientPhoto(code) {
         c.selected.push(code);
     }
     renderClientGallery();
+    updateLightboxSelectButton();
     await saveSelectionToBackend(false);
 }
 
@@ -268,11 +337,13 @@ function openLightbox(idx) {
     const p = activeCustomerPhotos[idx];
     const c = getClient();
     if (!p || !c) return;
-    document.getElementById('lbImage').src = p.url;
+    const hqUrl = p.url.includes('?') ? `${p.url}&hq=1` : `${p.url}?hq=1`;
+    document.getElementById('lbImage').src = hqUrl;
     document.getElementById('lbPhotoCode').textContent = p.filename;
     document.getElementById('lbCounter').textContent = `${idx + 1} / ${activeCustomerPhotos.length}`;
     const noteObj = (c.notes || []).find(n => n.code === p.code);
     document.getElementById('lbNoteInput').value = noteObj ? noteObj.text : '';
+    updateLightboxSelectButton();
     document.getElementById('lightboxModal').classList.remove('hidden');
 }
 
