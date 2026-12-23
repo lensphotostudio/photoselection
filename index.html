@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lens Fotoğrafçılık — Stüdyo Yönetim ve Online Müşteri Galeri Sistemi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="./assets/js/config.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="./assets/css/app.css">
+</head>
+<body class="min-h-screen antialiased">
+
+    <!-- ======================= TAM EKRAN BAKIMDA SAYFASI ======================= -->
+    <div id="maintenanceScreen" class="hidden fixed inset-0 z-50 bg-gradient-to-br from-brand-50 via-surface to-sky-100 flex items-center justify-center p-6">
+        <div class="w-full max-w-md bg-white rounded-3xl shadow-[0_20px_50px_rgba(37,99,235,0.12)] border border-slate-100 p-8 text-center space-y-5 animate-fade-in">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-50 text-amber-600 border border-amber-200 flex items-center justify-center">
+                <i data-lucide="wrench" class="w-8 h-8"></i>
+            </div>
+            <div class="space-y-1.5">
+                <span class="inline-block px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-amber-100 text-amber-900">Bakımda</span>
+                <h1 class="text-2xl font-bold text-slate-900">Sistem Şu Anda Bakımda</h1>
+                <p id="maintenanceScreenText" class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                    Stüdyo sunucusu şu anda bakımda. Lütfen daha sonra tekrar deneyin.
+                </p>
+            </div>
+            <div class="flex flex-col gap-2.5 pt-1">
+                <button type="button" onclick="checkBackendMaintenance(true)" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-md transition inline-flex items-center justify-center gap-2">
+                    <i data-lucide="refresh-cw" class="w-4 h-4"></i> Tekrar Kontrol Et
+                </button>
+                <button type="button" onclick="switchLoginTab('admin')" class="text-xs font-semibold text-slate-400 hover:text-brand-600">Yönetici Girişi</button>
+                <span id="maintenanceScreenTime" class="text-[11px] font-mono text-slate-400"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================= 1. GİRİŞ EKRANI ======================= -->
+    <div id="loginScreen" class="relative min-h-screen flex items-center justify-center p-4 overflow-hidden">
+        <div class="fixed inset-0 -z-10 bg-gradient-to-br from-brand-50 via-surface to-sky-100/70"></div>
+
+        <div class="w-full max-w-[440px] bg-white rounded-3xl shadow-[0_20px_50px_rgba(37,99,235,0.09)] border border-slate-100 p-7 sm:p-9 animate-fade-in">
+            <div class="flex flex-col items-center text-center mb-6">
+                <div class="w-12 h-12 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mb-3 shadow-sm border border-brand-100">
+                    <i data-lucide="camera" class="w-6 h-6"></i>
+                </div>
+                <span class="text-[11px] font-bold tracking-[0.18em] uppercase text-brand-600 mb-1">Lens Fotoğrafçılık</span>
+                <h1 id="loginTitle" class="text-2xl font-bold text-slate-900">Müşteri Girişi</h1>
+                <p id="loginSubtitle" class="text-xs sm:text-sm text-slate-500 mt-1">Stüdyo galerisi ve fotoğraf seçim ekranı</p>
+            </div>
+
+            <div id="loginTabsWrap" class="grid grid-cols-2 p-1 rounded-xl bg-slate-100 border border-slate-200/70 mb-5">
+                <button type="button" id="tabClientLogin" onclick="switchLoginTab('client')" class="py-2 rounded-lg text-xs font-bold transition bg-white text-brand-600 shadow-sm">Müşteri Girişi</button>
+                <button type="button" id="tabGuestLogin" onclick="switchLoginTab('guest')" class="py-2 rounded-lg text-xs font-semibold transition text-slate-500 hover:text-slate-700">Misafir Kodu ile Gir</button>
+            </div>
+
+            <div id="loginError" class="hidden mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 text-xs font-medium flex items-center gap-2">
+                <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+                <span id="loginErrorText">Kullanıcı adı veya şifre hatalı.</span>
+            </div>
+
+            <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+                <div id="usernameFieldWrap">
+                    <label for="loginUsername" id="loginUsernameLabel" class="block text-xs font-semibold text-slate-700 mb-1.5">Galeri Hesabı</label>
+                    <div class="relative">
+                        <input id="loginUsername" type="text" required placeholder="Kullanıcı adınız"
+                               class="w-full rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 pl-3.5 pr-10 py-3 text-sm font-semibold text-slate-800 outline-none transition">
+                        <i id="loginUserIcon" data-lucide="user-check" class="w-4 h-4 text-brand-600 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+                    </div>
+                </div>
+
+                <div id="guestCodeFieldWrap" class="hidden">
+                    <label for="loginGuestCode" class="block text-xs font-semibold text-slate-700 mb-1.5">Misafir Davet Kodu</label>
+                    <div class="relative">
+                        <input id="loginGuestCode" type="text" placeholder="Örn: MSF-1-8841"
+                               class="w-full rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 pl-3.5 pr-10 py-3 text-sm font-mono uppercase tracking-wider text-slate-800 outline-none transition">
+                        <i data-lucide="ticket" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+                    </div>
+                </div>
+
+                <div id="passwordFieldWrap">
+                    <label for="loginPassword" id="loginPasswordLabel" class="block text-xs font-semibold text-slate-700 mb-1.5">PIN Kodu</label>
+                    <div class="relative">
+                        <input id="loginPassword" type="password" required placeholder="••••"
+                               class="w-full rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 pl-3.5 pr-10 py-3 text-sm text-slate-800 outline-none transition">
+                        <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+                    </div>
+                </div>
+
+                <label id="rememberMeWrap" class="flex items-center gap-2.5 cursor-pointer select-none pt-0.5">
+                    <input id="rememberMe" type="checkbox" checked class="w-4 h-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+                    <span class="text-xs font-medium text-slate-600">Oturumu açık tut</span>
+                </label>
+
+                <button type="submit" id="loginSubmitBtn" class="w-full mt-2 py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm tracking-wide shadow-lg shadow-brand-600/25 transition active:scale-[0.99]">
+                    GÜVENLİ GİRİŞ
+                </button>
+            </form>
+
+            <div id="adminBackToClientWrap" class="hidden mt-4 text-center">
+                <button type="button" onclick="switchLoginTab('client')" class="text-xs font-semibold text-brand-600 hover:underline">← Müşteri Giriş Ekranına Dön</button>
+            </div>
+
+            <div class="mt-6 flex items-center justify-between text-[11px] text-slate-400">
+                <span>Lens Fotoğrafçılık © 2026</span>
+                <button type="button" onclick="switchLoginTab('admin')" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-brand-50 transition" title="Yönetici Girişi">
+                    <i data-lucide="shield" class="w-3.5 h-3.5"></i> Yönetici
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================= GİZLİ KİLİTLİ KASA ======================= -->
+    <div id="secretVaultModal" class="hidden fixed inset-0 z-[60] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-3 animate-fade-in">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2 text-sm font-bold text-slate-900">
+                    <i data-lucide="lock" class="w-4 h-4 text-brand-600"></i>
+                    <span>Gizli Bağlantı Kasası</span>
+                </div>
+                <button type="button" onclick="closeSecretVault()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+
+            <div id="vaultEditStep" class="space-y-2.5">
+                <label class="block text-xs font-semibold text-slate-700">Tailscale / Tunnel Adresi</label>
+                <input id="loginServerUrlInput" type="url" placeholder="https://lens1.tail05ef43.ts.net"
+                       class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-mono text-slate-800 outline-none focus:border-brand-500">
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="saveLoginServerUrl()" class="flex-1 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition">Kaydet ve Test Et</button>
+                    <button type="button" onclick="resetLoginServerUrl()" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 text-xs font-bold transition">Sıfırla</button>
+                </div>
+                <span id="loginServerActiveHint" class="block text-[10px] font-mono text-slate-500 truncate"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================= 2. YÖNETİCİ PANELİ ======================= -->
+    <div id="adminApp" class="hidden min-h-screen flex bg-surface">
+        <div id="sidebarOverlay" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden"></div>
+        <aside id="adminSidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm"><i data-lucide="aperture" class="w-5 h-5"></i></div>
+                    <div>
+                        <div class="font-bold text-slate-900 text-sm leading-tight">Lens Fotoğrafçılık</div>
+                        <div class="text-[11px] font-medium text-slate-400">Stüdyo Yönetim CRM</div>
+                    </div>
+                </div>
+                <button onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
+                <button onclick="setAdminSection('dashboard')" data-nav="dashboard" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition bg-brand-50 text-brand-700"><i data-lucide="layout-dashboard" class="w-4 h-4"></i> Genel Bakış</button>
+                <button onclick="setAdminSection('notifications')" data-nav="notifications" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 hover:bg-slate-50"><span class="flex items-center gap-3"><i data-lucide="bell" class="w-4 h-4"></i> Akıllı Bildirimler</span><span id="sidebarNotifBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500 text-white">0</span></button>
+                <button onclick="setAdminSection('calendar')" data-nav="calendar" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 hover:bg-slate-50"><i data-lucide="calendar-days" class="w-4 h-4"></i> Takvim &amp; Çakışma</button>
+                <button onclick="setAdminSection('customers')" data-nav="customers" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 hover:bg-slate-50"><i data-lucide="users" class="w-4 h-4"></i> Müşteriler &amp; Galeriler</button>
+                <button onclick="setAdminSection('packages')" data-nav="packages" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 hover:bg-slate-50"><i data-lucide="package" class="w-4 h-4"></i> Paketler</button>
+                <button onclick="setAdminSection('accounting')" data-nav="accounting" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 hover:bg-slate-50"><i data-lucide="wallet" class="w-4 h-4"></i> Muhasebe &amp; Gider</button>
+                <button onclick="setAdminSection('whatsapp')" data-nav="whatsapp" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 hover:bg-slate-50"><i data-lucide="message-circle" class="w-4 h-4"></i> WhatsApp &amp; Ayarlar</button>
+            </nav>
+            <div class="p-3 border-t border-slate-100">
+                <button onclick="logout()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-rose-600 hover:bg-rose-50 transition"><i data-lucide="log-out" class="w-4 h-4"></i> Çıkış Yap</button>
+            </div>
+        </aside>
+
+        <div class="flex-1 flex flex-col min-w-0">
+            <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 shrink-0"><i data-lucide="menu" class="w-5 h-5"></i></button>
+                    <h1 id="adminPageTitle" class="text-sm sm:text-base font-bold text-slate-900 truncate hidden md:block">Genel Bakış</h1>
+                </div>
+                <div class="relative flex-1 max-w-md">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input id="globalQuickSearch" type="text" oninput="handleQuickSearch(this.value)" onfocus="handleQuickSearch(this.value)" placeholder="İsim veya telefon ara..." class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-500 text-xs sm:text-sm outline-none transition">
+                    <div id="quickSearchDropdown" class="hidden absolute top-full left-0 right-0 mt-1.5 bg-white rounded-2xl border border-slate-200 shadow-xl overflow-hidden z-50 max-h-72 overflow-y-auto"></div>
+                </div>
+                <div class="flex items-center gap-2.5 shrink-0">
+                    <button onclick="setAdminSection('notifications')" class="relative p-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:text-brand-600 transition" title="Bildirimler">
+                        <i data-lucide="bell" class="w-4 h-4"></i>
+                        <span id="headerNotifBadge" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+                    </button>
+                    <div class="w-9 h-9 rounded-full bg-brand-100 text-brand-700 font-bold text-xs flex items-center justify-center">LF</div>
+                </div>
+            </header>
+
+            <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
+                <section id="sec-dashboard" class="admin-section space-y-6 animate-fade-in">
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4" id="dashboardKpiGrid"></div>
+                    <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+                        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+                            <div class="flex items-center justify-between mb-4"><h2 class="text-sm font-bold text-slate-900 flex items-center gap-2"><i data-lucide="sparkles" class="w-4 h-4 text-brand-600"></i> Akıllı Hatırlatmalar</h2><button onclick="setAdminSection('notifications')" class="text-xs font-semibold text-brand-600 hover:underline">Tümünü Gör</button></div>
+                            <div id="dashboardNotifSummary" class="space-y-2.5"></div>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+                            <div class="flex items-center justify-between mb-4"><h2 class="text-sm font-bold text-slate-900 flex items-center gap-2"><i data-lucide="calendar-clock" class="w-4 h-4 text-brand-600"></i> Yaklaşan Organizasyonlar</h2><button onclick="setAdminSection('calendar')" class="text-xs font-semibold text-brand-600 hover:underline">Takvime Git</button></div>
+                            <div id="dashboardUpcomingEvents" class="space-y-2.5"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="sec-notifications" class="admin-section hidden space-y-5 animate-fade-in">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                        <div><h2 class="text-lg font-bold text-slate-900">Akıllı Bildirimler</h2><p class="text-xs sm:text-sm text-slate-500">Onayladığınızda WhatsApp Web (wa.me) üzerinden mesaj açılır.</p></div>
+                        <div class="flex items-center gap-2 overflow-x-auto pb-1">
+                            <button onclick="setNotifFilter('all')" data-nfilter="all" class="nfilter-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-600 text-white">Tümü</button>
+                            <button onclick="setNotifFilter('urgent')" data-nfilter="urgent" class="nfilter-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-rose-600">Acil</button>
+                            <button onclick="setNotifFilter('pending')" data-nfilter="pending" class="nfilter-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-amber-600">Bekliyor</button>
+                            <button onclick="setNotifFilter('info')" data-nfilter="info" class="nfilter-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-emerald-600">Bilgi</button>
+                        </div>
+                    </div>
+                    <div id="notificationsList" class="space-y-3"></div>
+                </section>
+
+                <section id="sec-calendar" class="admin-section hidden space-y-5 animate-fade-in">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                        <div><h2 class="text-lg font-bold text-slate-900">Organizasyon &amp; Rezervasyon Takvimi</h2><p class="text-xs text-slate-500">Çakışma kontrolü aktiftir.</p></div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <div class="inline-flex p-1 rounded-xl bg-white border border-slate-200">
+                                <button onclick="setCalView('month')" id="calBtnMonth" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-600 text-white">Aylık</button>
+                                <button onclick="setCalView('week')" id="calBtnWeek" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600">Haftalık</button>
+                            </div>
+                            <button onclick="openNewEventModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm transition"><i data-lucide="plus" class="w-4 h-4"></i> Yeni Organizasyon</button>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm"><div class="flex items-center justify-between mb-3"><button type="button" onclick="moveCalendar(-1)" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-bold">← Önceki</button><strong id="calTitle" class="text-sm"></strong><button type="button" onclick="moveCalendar(1)" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-bold">Sonraki →</button></div><div id="calendarContainer"></div></div>
+                </section>
+
+                <section id="sec-customers" class="admin-section hidden space-y-5 animate-fade-in">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                        <div><h2 class="text-lg font-bold text-slate-900">Müşteriler &amp; Galeriler</h2><p class="text-xs text-slate-500">4 TB HDD klasör bağlantısı, seçim kotası ve aşama takibi.</p></div>
+                        <button onclick="openNewEventModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm transition"><i data-lucide="plus" class="w-4 h-4"></i> Yeni Müşteri / İş Ekle</button>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="p-4 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                            <input id="custTableSearch" oninput="renderCustomersTable()" type="text" placeholder="Müşteri adı, telefon veya kullanıcı adı filtrele..." class="w-full lg:max-w-xs px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-500 text-xs outline-none">
+                            <select id="custStatusFilter" onchange="renderCustomersTable()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 outline-none focus:border-brand-500">
+                                <option value="Tümü">Tüm Aşamalar</option>
+                                <option value="Rezervasyon alındı">Rezervasyon alındı</option>
+                                <option value="Çekim bekleniyor">Çekim bekleniyor</option>
+<option value="Çekim tamamlandı">Çekim tamamlandı</option>
+<option value="Fotoğraflar yüklendi">Fotoğraflar yüklendi</option>
+                                <option value="Müşteri seçim yapıyor">Müşteri seçim yapıyor</option>
+                                <option value="Seçim tamamlandı">Seçim tamamlandı</option>
+                                <option value="Düzenleme yapılıyor">Düzenleme yapılıyor</option>
+                                <option value="Teslimata hazır">Teslimata hazır</option>
+<option value="Teslim edildi">Teslim edildi</option>
+                            </select>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse min-w-[950px]">
+                                <thead>
+                                    <tr class="bg-slate-50/80 border-b border-slate-100 text-[11px] uppercase tracking-wider text-slate-500">
+                                        <th class="py-3 px-4 font-bold">Müşteri / Tür</th>
+                                        <th class="py-3 px-4 font-bold">Giriş Durumu</th>
+                                        <th class="py-3 px-4 font-bold">Aşama</th>
+                                        <th class="py-3 px-4 font-bold">Paket</th>
+                                        <th class="py-3 px-4 font-bold">Ücret</th>
+                                        <th class="py-3 px-4 font-bold text-right">İşlem</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="customersTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="sec-packages" class="admin-section hidden space-y-5 animate-fade-in">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                        <div><h2 class="text-lg font-bold text-slate-900">Hazır &amp; Özel Paketler</h2></div>
+                        <button onclick="openNewPackageModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm transition"><i data-lucide="plus" class="w-4 h-4"></i> Yeni Paket Ekle</button>
+                    </div>
+                    <div id="packagesGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4"></div>
+                </section>
+
+                <section id="sec-accounting" class="admin-section hidden space-y-5 animate-fade-in">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                        <div><h2 class="text-lg font-bold text-slate-900">Muhasebe &amp; Gider Takibi</h2></div>
+                        <button onclick="openNewExpenseModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition"><i data-lucide="plus" class="w-4 h-4"></i> Gider Ekle</button>
+                    </div>
+                    <div id="accountingKpis" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+                    <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+                        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                            <div class="p-4 border-b border-slate-100 font-bold text-sm text-slate-900">Gelir Tablosu</div>
+                            <div class="overflow-x-auto"><table class="w-full text-left text-xs"><thead class="bg-slate-50 text-slate-500 uppercase text-[10px]"><tr><th class="py-2.5 px-4">Müşteri</th><th class="py-2.5 px-4">Toplam</th><th class="py-2.5 px-4">Alınan</th><th class="py-2.5 px-4">Kalan</th></tr></thead><tbody id="incomeTableBody" class="divide-y divide-slate-100"></tbody></table></div>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                            <div class="p-4 border-b border-slate-100 font-bold text-sm text-slate-900">Gider Tablosu</div>
+                            <div class="overflow-x-auto"><table class="w-full text-left text-xs"><thead class="bg-slate-50 text-slate-500 uppercase text-[10px]"><tr><th class="py-2.5 px-4">Tarih</th><th class="py-2.5 px-4">Kalem</th><th class="py-2.5 px-4">Kategori</th><th class="py-2.5 px-4 text-right">Tutar</th></tr></thead><tbody id="expenseTableBody" class="divide-y divide-slate-100"></tbody></table></div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="sec-whatsapp" class="admin-section hidden space-y-5 animate-fade-in">
+                    <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+                        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2 mb-1"><i data-lucide="server" class="w-4 h-4 text-brand-600"></i> Sunucu / Cloudflare Tunnel Bağlantısı</h3>
+                        <p class="text-xs text-slate-500 mb-3">0 TL Cloudflare Tunnel HTTPS adresinizi güncelleyip kaydedebilir veya PostgreSQL yedeği alabilirsiniz.</p>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input id="funnelUrlInput" type="url" placeholder="https://studyo.alanadiniz.com" class="flex-1 rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs font-mono outline-none focus:border-brand-500">
+                            <button type="button" onclick="saveFunnelUrl()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm transition shrink-0">Kaydet ve Bağlan</button>
+                            <button type="button" onclick="resetFunnelUrl()" class="px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-bold transition shrink-0">Varsayılana Dön</button>
+                            <button type="button" onclick="triggerDbBackup()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition shrink-0">PostgreSQL Yedek Al</button>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- ======================= 3. MÜŞTERİ GALERİSİ ======================= -->
+    <div id="clientApp" class="hidden min-h-screen bg-white flex flex-col pb-24">
+        <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center shrink-0"><i data-lucide="camera" class="w-5 h-5"></i></div>
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2"><span id="clientCoupleName" class="font-bold text-slate-900 text-sm sm:text-base"></span><span id="clientEventTypeBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-700"></span></div>
+                                <p id="clientPackageSummary" class="text-[11px] sm:text-xs text-slate-500 mt-0.5"></p>
+                            </div>
+                        </div>
+                        <button onclick="logout()" class="md:hidden p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50"><i data-lucide="log-out" class="w-4 h-4"></i></button>
+                    </div>
+                    <div class="flex items-center justify-between md:justify-end gap-4">
+                        <div class="flex items-center gap-2.5">
+                            <div class="text-right"><div class="text-[11px] font-semibold text-slate-500">Seçim Kotası</div><div class="text-xs sm:text-sm font-bold text-slate-900"><span id="clientQuotaUsed">0</span> / <span id="clientQuotaMax">0</span> seçildi</div></div>
+                            <div class="w-24 h-2 rounded-full bg-slate-100 overflow-hidden"><div id="clientQuotaBar" class="h-full bg-brand-600 rounded-full transition-all" style="width:0%"></div></div>
+                        </div>
+                        <button onclick="logout()" class="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition"><i data-lucide="log-out" class="w-3.5 h-3.5"></i> Çıkış</button>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 mt-3 overflow-x-auto pb-0.5">
+                    <button onclick="setClientTab('photos')" data-ctab="photos" class="ctab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white">Fotoğraf Seçimi</button>
+                    <button onclick="setClientTab('design')" data-ctab="design" class="ctab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Albüm Tasarımı</button>
+                    <button onclick="setClientTab('clips')" data-ctab="clips" class="ctab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Klipler &amp; İndirme</button>
+                    <button onclick="setClientTab('guests')" data-ctab="guests" class="ctab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Misafir Davet</button>
+                </div>
+            </div>
+        </header>
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+            <div id="ctab-photos" class="ctab-panel space-y-5">
+                <div id="clientSelectionOff" class="hidden p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-600">Bu pakette fotoğraf seçimi kapalı. İndirme için “Klipler &amp; İndirme” sekmesini kullanın.</div>
+                <div id="clientPhotoFilters" class="flex flex-wrap items-center gap-2">
+                    <button type="button" data-pfilter="all" onclick="setClientPhotoFilter('all')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-brand-600 text-white">Tümü</button>
+                    <button type="button" data-pfilter="selected" onclick="setClientPhotoFilter('selected')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600">Sadece Seçtiklerim</button>
+                    <button type="button" data-pfilter="noted" onclick="setClientPhotoFilter('noted')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600">Not Bıraktıklarım</button>
+                </div>
+                <div id="clientPhotosGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+            </div>
+            <div id="ctab-design" class="ctab-panel hidden space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                    <div><h3 class="text-sm font-bold text-slate-900">Albüm Tasarım Önizlemesi</h3></div>
+                    <button id="approveDesignBtn" onclick="approveClientDesign()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">Tasarımı Onayla</button>
+                </div>
+            </div>
+            <div id="ctab-clips" class="ctab-panel hidden space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-5 rounded-2xl bg-brand-50 border border-brand-100">
+                    <div><h3 class="text-sm font-bold text-brand-900">Fotoğraf İndirme (Tekil &amp; ZIP)</h3></div>
+                    <div class="flex flex-wrap gap-2">
+                        <button id="clientSelectedZipBtn" onclick="triggerZipDownload(true)" class="px-4 py-3 rounded-xl bg-white border border-brand-200 text-brand-700 text-xs font-bold">Seçilenleri ZIP İndir</button>
+                        <button id="clientZipDownloadBtn" onclick="triggerZipDownload(false)" class="px-5 py-3 rounded-xl bg-brand-600 text-white text-xs font-bold">Tümünü ZIP İndir</button>
+                    </div>
+                </div>
+            </div>
+            <div id="ctab-guests" class="ctab-panel hidden space-y-5">
+                <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div><h3 class="text-sm font-bold text-slate-900">Misafir Davet Kodları</h3></div>
+                    <div class="flex items-center gap-3">
+                        <span id="guestCountBadge" class="text-xs font-bold px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-700">0 / 5 kod oluşturuldu</span>
+                        <button id="createGuestCodeBtn" onclick="generateGuestInvite()" class="px-4 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold">+ Davet Kodu Oluştur</button>
+                    </div>
+                </div>
+                <div id="guestCodesList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+            </div>
+        </main>
+        <div id="clientBottomBar" class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 py-3 px-4 sm:px-6">
+            <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+                <div class="text-xs sm:text-sm font-semibold text-slate-700">Albüm Seçimi: <strong id="bottomQuotaText" class="text-brand-600">0 / 0</strong></div>
+                <button id="completeSelectionBtn" onclick="completeClientSelection()" class="px-5 py-3 rounded-xl bg-brand-600 text-white font-bold text-xs sm:text-sm">Seçimi Tamamla</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================= MODALLAR ======================= -->
+    <div id="customerDetailModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-100 overflow-hidden animate-fade-in">
+            <div class="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+                <div><div class="flex items-center gap-2"><h3 id="cdName" class="text-base sm:text-lg font-bold text-slate-900"></h3><span id="cdTypeBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-700"></span><span id="cdLoginBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full"></span></div><p id="cdSubMeta" class="text-xs text-slate-500 mt-0.5 font-mono"></p></div>
+                <button onclick="closeCustomerDetail()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-200/70"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div id="customerDetailBody" class="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5"></div>
+        </div>
+    </div>
+
+    <div id="newEventModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-xl w-full max-h-[92vh] overflow-y-auto p-5 sm:p-6 shadow-2xl border border-slate-100 animate-fade-in">
+            <div class="flex items-center justify-between mb-4"><h3 class="text-lg font-bold text-slate-900">Yeni Organizasyon &amp; Müşteri Ekle</h3><button onclick="closeModal('newEventModal')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+            <div id="conflictWarningBox" class="hidden mb-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"><span id="conflictWarningText"></span></div>
+            <form onsubmit="saveNewEvent(event)" class="space-y-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-700 mb-1">Paket Şablonu</label><select id="evPackage" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"></select></div>
+                    <div><label class="block text-xs font-semibold text-slate-700 mb-1">Müşteri / Çift Adı</label><input id="evName" type="text" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"></div>
+                    <div><label class="block text-xs font-semibold text-slate-700 mb-1">Telefon</label><input id="evPhone" type="text" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"></div>
+                    <div><label class="block text-xs font-semibold text-slate-700 mb-1">Galeri Kullanıcı Adı</label><input id="evUsername" type="text" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono"></div>
+                    <div><label class="block text-xs font-semibold text-slate-700 mb-1">PIN Kodu</label><input id="evPin" type="text" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono"></div>
+                    <div><label class="block text-xs font-semibold text-slate-700 mb-1">Tür</label><select id="evType" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"><option value="Düğün">Düğün</option><option value="Kına">Kına</option><option value="Nişan">Nişan</option><option value="Sünnet">Sünnet</option><option value="Dış Çekim">Dış Çekim</option></select></div>
+                    <div><label class="block text-xs font-semibold text-slate-700 mb-1">Tarih</label><input id="evDate" type="date" onchange="checkEventConflict()" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"></div>
+                    <div><label class="block text-xs font-semibold text-slate-700 mb-1">Saat</label><input oninput="checkEventConflict()" id="evTime" type="text" value="18:00 - 23:00" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"></div>
+                    <div><label class="block text-xs font-semibold text-slate-700 mb-1">Mekân</label><input id="evVenue" type="text" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"></div>
+                    <div class="sm:col-span-2 flex items-center gap-4 pt-1"><label class="flex items-center gap-2 text-xs font-semibold"><input onchange="checkEventConflict()" id="evDrone" type="checkbox"> Drone</label><label class="flex items-center gap-2 text-xs font-semibold"><input onchange="checkEventConflict()" id="evJib" type="checkbox"> Jimmy Jib</label></div>
+                    <div><label class="block text-xs font-semibold text-slate-700 mb-1">Toplam Ücret (₺)</label><input id="evPrice" type="number" value="0" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"></div>
+                    <div><label class="block text-xs font-semibold text-slate-700 mb-1">Kapora (₺)</label><input id="evPaid" type="number" value="0" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"></div>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100"><button type="button" onclick="closeModal('newEventModal')" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold">İptal</button><button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">Kaydet</button></div>
+            </form>
+        </div>
+    </div>
+
+    <div id="newPackageModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-100 animate-fade-in">
+            <div class="flex items-center justify-between mb-4"><h3 class="text-lg font-bold text-slate-900">Yeni Paket Ekle</h3><button onclick="closeModal('newPackageModal')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+            <form onsubmit="saveNewPackage(event)" class="space-y-3.5">
+                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Paket Adı</label><input id="pkName" type="text" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"></div>
+                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Açıklama</label><input id="pkDesc" type="text" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"></div>
+                <div class="grid grid-cols-2 gap-3 items-center"><div><label class="block text-xs font-semibold text-slate-700 mb-1">Kota</label><input id="pkQuota" type="number" value="30" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"></div><label class="flex items-center gap-2 text-xs font-semibold pt-5"><input id="pkSelection" type="checkbox" checked> Seçim Açık</label></div>
+                <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100"><button type="button" onclick="closeModal('newPackageModal')" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold">İptal</button><button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">Kaydet</button></div>
+            </form>
+        </div>
+    </div>
+
+    <div id="newExpenseModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-100 animate-fade-in">
+            <div class="flex items-center justify-between mb-4"><h3 class="text-lg font-bold text-slate-900">Yeni Gider Ekle</h3><button onclick="closeModal('newExpenseModal')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+            <form onsubmit="saveNewExpense(event)" class="space-y-3.5">
+                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Açıklama</label><input id="exTitle" type="text" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"></div>
+                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Kategori</label><select id="exCat" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"><option value="Baskı">Baskı</option><option value="Ekipman">Ekipman</option><option value="Yevmiye">Yevmiye</option><option value="Diğer">Diğer</option></select></div>
+                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Tutar (₺)</label><input id="exAmount" type="number" required value="0" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"></div>
+                <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100"><button type="button" onclick="closeModal('newExpenseModal')" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold">İptal</button><button type="submit" class="px-5 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Kaydet</button></div>
+            </form>
+        </div>
+    </div>
+
+    <div id="lightboxModal" class="fixed inset-0 z-50 hidden bg-slate-950/95 flex flex-col justify-between p-4">
+        <div class="flex items-center justify-between text-white"><div class="flex items-center gap-3"><span id="lbPhotoCode" class="font-mono text-sm font-bold"></span><span id="lbCounter" class="text-xs text-slate-400"></span></div><button onclick="closeLightbox()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+        <div class="relative flex-1 flex items-center justify-center my-3 min-h-0">
+            <button onclick="navLightbox(-1)" class="absolute left-2 sm:left-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white z-10"><i data-lucide="chevron-left" class="w-6 h-6"></i></button>
+            <img id="lbImage" src="" alt="" class="max-h-full max-w-full object-contain rounded-xl shadow-2xl">
+            <button onclick="navLightbox(1)" class="absolute right-2 sm:right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white z-10"><i data-lucide="chevron-right" class="w-6 h-6"></i></button>
+        </div>
+        <div id="lbControlsWrap" class="max-w-3xl w-full mx-auto bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3 flex flex-col sm:flex-row items-center gap-2.5">
+            <button id="lbSelectBtn" type="button" onclick="toggleLightboxSelect()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white">Seç / Kaldır</button>
+            <input id="lbNoteInput" type="text" placeholder="Bu fotoğraf için not yazın..." class="flex-1 rounded-xl bg-white/10 border border-white/20 px-3 py-2 text-xs text-white outline-none">
+            <button type="button" onclick="saveLightboxNote()" class="px-3.5 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-bold">Not Kaydet</button>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed bottom-5 right-5 z-[70] hidden flex items-center gap-2.5 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl text-xs font-semibold animate-fade-in">
+        <i id="toastIcon" data-lucide="check-circle" class="w-4 h-4 text-emerald-400 shrink-0"></i><span id="toastText">İşlem başarılı</span>
+    </div>
+
+    <script src="./assets/js/auth.js"></script>
+    <script src="./assets/js/admin.js"></script>
+    <script src="./assets/js/client.js"></script>
+</body>
+</html>
