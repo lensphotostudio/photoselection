@@ -21,6 +21,7 @@ function setAdminSection(sec) {
     };
     document.getElementById('adminPageTitle').textContent = titles[sec] || 'Yönetim';
     toggleSidebar(false);
+    ensureCustomerToolbarExtras();
     renderDashboard();
     renderNotifications();
     renderCalendar();
@@ -31,6 +32,42 @@ function setAdminSection(sec) {
     const fInp = document.getElementById('funnelUrlInput');
     if (fInp) fInp.value = FUNNEL_URL;
     lucide.createIcons();
+}
+
+function ensureCustomerToolbarExtras() {
+    const statusSel = document.getElementById('custStatusFilter');
+    if (!statusSel || document.getElementById('custPaymentFilter')) return;
+    const parent = statusSel.parentElement;
+    const paySel = document.createElement('select');
+    paySel.id = 'custPaymentFilter';
+    paySel.onchange = renderCustomersTable;
+    paySel.className = 'px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 outline-none focus:border-brand-500';
+    paySel.innerHTML = `<option value="all">Tüm Ödemeler</option><option value="unpaid">Sadece Kalanı Olanlar</option><option value="paid">Ödendi</option>`;
+    parent.appendChild(paySel);
+
+    const csvBtn = document.createElement('button');
+    csvBtn.type = 'button';
+    csvBtn.onclick = exportAllCustomersCsv;
+    csvBtn.className = 'px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0';
+    csvBtn.textContent = 'Excel / CSV İndir';
+    parent.appendChild(csvBtn);
+}
+
+function exportAllCustomersCsv() {
+    const headers = ['ID', 'Müşteri Adı', 'Kullanıcı Adı', 'Telefon', 'Tür', 'Tarih', 'Saat', 'Aşama', 'Paket', 'Kota', 'Toplam Ücret', 'Alınan', 'Kalan', 'Kapak Kodu', 'Kanvas Kodu'];
+    const rows = customers.map(c => [
+        c.id, c.name, c.username, c.phone, c.type, c.date, c.time, c.status, c.packageName, c.quota,
+        c.price, c.paid, Math.max(0, (c.price || 0) - (c.paid || 0)), c.coverCode || '', c.canvasCode || ''
+    ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';'));
+    const csv = '\uFEFF' + headers.join(';') + '\n' + rows.join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `lens_musteriler_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Tüm müşteri listesi CSV olarak indirildi.', 'check-circle');
 }
 
 function saveFunnelUrl() {
@@ -127,7 +164,14 @@ function renderCalendar() {
 function renderCustomersTable() {
     const q = (document.getElementById('custTableSearch')?.value || '').trim().toLowerCase();
     const st = document.getElementById('custStatusFilter')?.value || 'Tümü';
-    const list = customers.filter(c => (!q || c.name.toLowerCase().includes(q) || c.username.toLowerCase().includes(q) || (c.phone || '').includes(q)) && (st === 'Tümü' || c.status === st));
+    const pf = document.getElementById('custPaymentFilter')?.value || 'all';
+    const list = customers.filter(c => {
+        const rem = Math.max(0, (c.price || 0) - (c.paid || 0));
+        const matchQ = !q || c.name.toLowerCase().includes(q) || c.username.toLowerCase().includes(q) || (c.phone || '').includes(q);
+        const matchS = st === 'Tümü' || c.status === st;
+        const matchP = pf === 'all' || (pf === 'unpaid' && rem > 0) || (pf === 'paid' && rem === 0);
+        return matchQ && matchS && matchP;
+    });
     document.getElementById('customersTableBody').innerHTML = list.length ? list.map(c => {
         const rem = Math.max(0, (c.price || 0) - (c.paid || 0));
         const waMsg = `Merhaba ${c.name}, Lens Fotoğrafçılık galeri durumunuz: ${c.status}.`;
@@ -163,6 +207,7 @@ function openCustomerDetail(id) {
     document.getElementById('cdLoginBadge').className = `text-[11px] font-bold px-2.5 py-0.5 rounded-full ${c.loggedIn ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}`;
     document.getElementById('cdSubMeta').textContent = `${c.username} • ${c.phone || 'Telefon yok'} • ${c.date} ${c.time}`;
 
+    const designCount = (c.designPages || []).length;
     const waText = `Merhaba ${c.name}, Lens Fotoğrafçılık galeri bilgileriniz:\nKullanıcı Adı: ${c.username}\nDurum: ${c.status}`;
     document.getElementById('customerDetailBody').innerHTML = `
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -196,12 +241,36 @@ function openCustomerDetail(id) {
             </div>
         </div>
 
+        <div class="grid grid-cols-2 gap-3">
+            <div class="p-3 rounded-xl bg-indigo-50/60 border border-indigo-200 text-xs">
+                <span class="text-indigo-600 font-bold">Seçilen Albüm Kapağı:</span>
+                <span class="font-mono font-bold text-indigo-900 ml-1">${escapeHtml(c.coverCode || 'Henüz seçilmedi')}</span>
+            </div>
+            <div class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200 text-xs">
+                <span class="text-emerald-600 font-bold">Seçilen Kanvas Tablo:</span>
+                <span class="font-mono font-bold text-emerald-900 ml-1">${escapeHtml(c.canvasCode || 'Henüz seçilmedi')}</span>
+            </div>
+        </div>
+
         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
             <div class="text-xs font-bold text-slate-900">4 TB HDD Klasör Yolu Bağla (Ham / Düzenlenen)</div>
             <div class="flex flex-col sm:flex-row gap-2">
                 <input id="hddFolderPathInput" type="text" value="${escapeHtml(c.hddPath || '')}" placeholder="H:\\ALBÜMLER\\2026\\01 AHMET AYSE" class="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-mono">
                 <button type="button" onclick="saveCustomerHddPath(${c.id}, 'raw')" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shrink-0">Ham Klasör Tara</button>
                 <button type="button" onclick="saveCustomerHddPath(${c.id}, 'edited')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold shrink-0">Düzenlenen Tara</button>
+            </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-indigo-50/50 border border-indigo-200/80 space-y-3">
+            <div class="flex items-center justify-between">
+                <div class="text-xs font-bold text-indigo-900">Albüm Tasarım Sayfaları (Müşteri Önizlemesi)</div>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${c.designApproved ? 'bg-emerald-100 text-emerald-700' : 'bg-white text-indigo-700 border border-indigo-200'}">
+                    ${designCount} sayfa • ${c.designApproved ? 'Onaylandı' : 'Onay Bekliyor'}
+                </span>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+                <input id="designFolderPathInput" type="text" value="${escapeHtml(c.designFolderPath || '')}" placeholder="H:\\ALBÜMLER\\2026\\01 AHMET AYSE\\TASARIM" class="flex-1 rounded-xl border border-indigo-200 bg-white px-3 py-2 text-xs font-mono">
+                <button type="button" onclick="scanCustomerDesignPages(${c.id})" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shrink-0">Tasarım Klasörü Tara</button>
             </div>
         </div>
 
@@ -270,6 +339,21 @@ async function saveCustomerHddPath(customerId, stage = 'raw') {
     renderCustomersTable();
     openCustomerDetail(customerId);
     showToast(`${d.count} fotoğraf (${stage}) işlendi.`, 'check-circle');
+}
+
+async function scanCustomerDesignPages(customerId) {
+    const path = (document.getElementById('designFolderPathInput')?.value || '').trim();
+    if (!path) return showToast('Tasarım klasör yolunu girin.', 'alert-circle');
+    const res = await apiFetch(`/api/customers/${customerId}/design-pages/scan`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ path })
+    });
+    if (!res.ok) return showToast('Tasarım klasörü taranamadı.', 'alert-circle');
+    const d = await res.json();
+    await loadStateFromBackend();
+    openCustomerDetail(customerId);
+    showToast(`${d.count} albüm tasarım sayfası yüklendi.`, 'check-circle');
 }
 
 async function exportSelectionFile(customerId, fmt) {
