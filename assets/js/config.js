@@ -23,8 +23,6 @@ if (window.tailwind) {
 }
 
 const DEFAULT_TUNNEL_URL = 'https://lens1.tail05ef43.ts.net';
-const VAULT_HASH_KEY = 'lens_vault_key_sha256';
-const VAULT_KEY_PLAIN = '161610Lens.';
 
 let FUNNEL_URL = localStorage.getItem('lens_funnel_url') || DEFAULT_TUNNEL_URL;
 const IS_LOCAL_PREVIEW = !window.location.hostname || window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost' || window.location.protocol === 'file:';

@@ -11,10 +11,11 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
     <link rel="stylesheet" href="./assets/css/app.css">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="apple-touch-icon" href="./assets/ikon-512.png">
 </head>
 <body class="min-h-screen antialiased">
-
-    <!-- ======================= TAM EKRAN BAKIMDA SAYFASI ======================= -->
+    <!-- Bakım Ekranı -->
     <div id="maintenanceScreen" class="hidden fixed inset-0 z-50 bg-gradient-to-br from-brand-50 via-surface to-sky-100 flex items-center justify-center p-6">
         <div class="w-full max-w-md bg-white rounded-3xl shadow-[0_20px_50px_rgba(37,99,235,0.12)] border border-slate-100 p-8 text-center space-y-5 animate-fade-in">
             <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-50 text-amber-600 border border-amber-200 flex items-center justify-center">
@@ -36,10 +37,9 @@
         </div>
     </div>
 
-    <!-- ======================= 1. GİRİŞ EKRANI ======================= -->
+    <!-- Giriş Ekranı -->
     <div id="loginScreen" class="relative min-h-screen flex items-center justify-center p-4 overflow-hidden">
         <div class="fixed inset-0 -z-10 bg-gradient-to-br from-brand-50 via-surface to-sky-100/70"></div>
-
         <div class="w-full max-w-[440px] bg-white rounded-3xl shadow-[0_20px_50px_rgba(37,99,235,0.09)] border border-slate-100 p-7 sm:p-9 animate-fade-in">
             <div class="flex flex-col items-center text-center mb-6">
                 <div class="w-12 h-12 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mb-3 shadow-sm border border-brand-100">
@@ -49,17 +49,14 @@
                 <h1 id="loginTitle" class="text-2xl font-bold text-slate-900">Müşteri Girişi</h1>
                 <p id="loginSubtitle" class="text-xs sm:text-sm text-slate-500 mt-1">Stüdyo galerisi ve fotoğraf seçim ekranı</p>
             </div>
-
             <div id="loginTabsWrap" class="grid grid-cols-2 p-1 rounded-xl bg-slate-100 border border-slate-200/70 mb-5">
                 <button type="button" id="tabClientLogin" onclick="switchLoginTab('client')" class="py-2 rounded-lg text-xs font-bold transition bg-white text-brand-600 shadow-sm">Müşteri Girişi</button>
                 <button type="button" id="tabGuestLogin" onclick="switchLoginTab('guest')" class="py-2 rounded-lg text-xs font-semibold transition text-slate-500 hover:text-slate-700">Misafir Kodu ile Gir</button>
             </div>
-
             <div id="loginError" class="hidden mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 text-xs font-medium flex items-center gap-2">
                 <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
                 <span id="loginErrorText">Kullanıcı adı veya şifre hatalı.</span>
             </div>
-
             <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
                 <div id="usernameFieldWrap">
                     <label for="loginUsername" id="loginUsernameLabel" class="block text-xs font-semibold text-slate-700 mb-1.5">Galeri Hesabı</label>
@@ -69,7 +66,6 @@
                         <i id="loginUserIcon" data-lucide="user-check" class="w-4 h-4 text-brand-600 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
                     </div>
                 </div>
-
                 <div id="guestCodeFieldWrap" class="hidden">
                     <label for="loginGuestCode" class="block text-xs font-semibold text-slate-700 mb-1.5">Misafir Davet Kodu</label>
                     <div class="relative">
@@ -78,7 +74,6 @@
                         <i data-lucide="ticket" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
                     </div>
                 </div>
-
                 <div id="passwordFieldWrap">
                     <label for="loginPassword" id="loginPasswordLabel" class="block text-xs font-semibold text-slate-700 mb-1.5">PIN Kodu</label>
                     <div class="relative">
@@ -87,21 +82,17 @@
                         <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
                     </div>
                 </div>
-
                 <label id="rememberMeWrap" class="flex items-center gap-2.5 cursor-pointer select-none pt-0.5">
                     <input type="checkbox" checked class="w-4 h-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500">
                     <span class="text-xs font-medium text-slate-600">Oturumu açık tut</span>
                 </label>
-
                 <button type="submit" id="loginSubmitBtn" class="w-full mt-2 py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm tracking-wide shadow-lg shadow-brand-600/25 transition active:scale-[0.99]">
                     GÜVENLİ GİRİŞ
                 </button>
             </form>
-
             <div id="adminBackToClientWrap" class="hidden mt-4 text-center">
                 <button type="button" onclick="switchLoginTab('client')" class="text-xs font-semibold text-brand-600 hover:underline">← Müşteri Giriş Ekranına Dön</button>
             </div>
-
             <div class="mt-6 flex items-center justify-between text-[11px] text-slate-400">
                 <span>Lens Fotoğrafçılık © 2026</span>
                 <button type="button" onclick="switchLoginTab('admin')" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-brand-50 transition" title="Yönetici Girişi">
@@ -111,38 +102,39 @@
         </div>
     </div>
 
-    <!-- ======================= GİZLİ KİLİTLİ KASA ======================= -->
-    <div id="secretVaultModal" class="hidden fixed inset-0 z-[60] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-3 animate-fade-in">
+    <!-- WhatsApp Onay Modalı -->
+    <div id="waConfirmModal" class="fixed inset-0 z-[65] hidden bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-100 space-y-4 animate-fade-in">
             <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2 text-sm font-bold text-slate-900">
-                    <i data-lucide="lock" class="w-4 h-4 text-brand-600"></i>
-                    <span>Gizli Bağlantı Kasası</span>
-                </div>
-                <button type="button" onclick="closeSecretVault()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+                <h3 class="text-base font-bold text-slate-900 flex items-center gap-2"><i data-lucide="message-circle" class="w-5 h-5 text-emerald-600"></i> WhatsApp Gönderim Onayı</h3>
+                <button type="button" onclick="closeModal('waConfirmModal')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
-
-            <div id="vaultUnlockStep" class="space-y-2.5">
-                <p class="text-xs text-slate-500">Bu alan yalnızca stüdyo sahibine açıktır. Gizli kasa anahtarını girin.</p>
-                <input id="vaultKeyInput" type="password" placeholder="Gizli kasa anahtarı"
-                       class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-brand-500">
-                <button type="button" onclick="unlockSecretVault()" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition">Kasayı Aç</button>
-            </div>
-
-            <div id="vaultEditStep" class="hidden space-y-2.5">
-                <label class="block text-xs font-semibold text-slate-700">Tailscale / Tunnel Adresi</label>
-                <input id="loginServerUrlInput" type="url" placeholder="https://lens1.tail05ef43.ts.net"
-                       class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-mono text-slate-800 outline-none focus:border-brand-500">
-                <div class="flex items-center gap-2">
-                    <button type="button" onclick="saveLoginServerUrl()" class="flex-1 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition">Kaydet ve Test Et</button>
-                    <button type="button" onclick="resetLoginServerUrl()" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 text-xs font-bold transition">Sıfırla</button>
+            <div class="space-y-2.5 text-xs">
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Alıcı Telefon</label>
+                    <input id="waConfirmPhone" type="text" placeholder="905xxxxxxxxx" class="w-full rounded-xl border border-slate-200 px-3 py-2 font-mono text-sm outline-none focus:border-emerald-500">
                 </div>
-                <span id="loginServerActiveHint" class="block text-[10px] font-mono text-slate-500 truncate"></span>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Şablon Seç (İsteğe Bağlı)</label>
+                    <select id="waConfirmTemplateSelect" onchange="onChangeWaConfirmTemplate()" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold outline-none focus:border-emerald-500"></select>
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Gönderilecek Mesaj</label>
+                    <textarea id="waConfirmMessage" rows="5" class="w-full rounded-xl border border-slate-200 p-3 text-xs leading-relaxed outline-none focus:border-emerald-500"></textarea>
+                </div>
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                <button type="button" onclick="closeModal('waConfirmModal')" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600">İptal</button>
+                <button type="button" onclick="confirmAndOpenWhatsApp()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">Onayla &amp; WhatsApp'ta Aç</button>
             </div>
         </div>
     </div>
 
-    <!-- ======================= 2. YÖNETİCİ PANELİ ======================= -->
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 z-[70] hidden flex items-center gap-2.5 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl text-xs font-semibold animate-fade-in">
+        <i id="toastIcon" data-lucide="check-circle" class="w-4 h-4 text-emerald-400 shrink-0"></i><span id="toastText">İşlem başarılı</span>
+    </div>
+
     <div id="adminApp" class="hidden min-h-screen flex bg-surface">
         <div id="sidebarOverlay" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden"></div>
         <aside id="adminSidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
@@ -297,12 +289,12 @@
                 <section id="sec-whatsapp" class="admin-section hidden space-y-5 animate-fade-in">
                     <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
                         <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2 mb-1"><i data-lucide="server" class="w-4 h-4 text-brand-600"></i> Sunucu / Cloudflare Tunnel Bağlantısı</h3>
-                        <p class="text-xs text-slate-500 mb-3">0 TL Cloudflare Tunnel HTTPS adresinizi güncelleyip kaydedebilir veya SQLite yedeği alabilirsiniz.</p>
+                        <p class="text-xs text-slate-500 mb-3">0 TL Cloudflare Tunnel HTTPS adresinizi güncelleyip kaydedebilir veya PostgreSQL yedeği alabilirsiniz.</p>
                         <div class="flex flex-col sm:flex-row gap-2">
                             <input id="funnelUrlInput" type="url" placeholder="https://studyo.alanadiniz.com" class="flex-1 rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs font-mono outline-none focus:border-brand-500">
                             <button type="button" onclick="saveFunnelUrl()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm transition shrink-0">Kaydet ve Bağlan</button>
                             <button type="button" onclick="resetFunnelUrl()" class="px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-bold transition shrink-0">Varsayılana Dön</button>
-                            <button type="button" onclick="triggerDbBackup()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition shrink-0">Yedek Al</button>
+                            <button type="button" onclick="triggerDbBackup()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition shrink-0">PostgreSQL Yedek Al</button>
                         </div>
                     </div>
                 </section>
@@ -311,63 +303,82 @@
     </div>
 
     <!-- ======================= 3. MÜŞTERİ GALERİSİ ======================= -->
-    <div id="clientApp" class="hidden min-h-screen bg-white flex flex-col pb-28">
+    <div id="clientApp" class="hidden min-h-screen bg-white flex flex-col pb-24">
         <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
-            <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3">
-                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
                     <div class="flex items-center justify-between gap-3">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-9 h-9 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center shrink-0"><i data-lucide="camera" class="w-5 h-5"></i></div>
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center shrink-0"><i data-lucide="camera" class="w-5 h-5"></i></div>
                             <div>
-                                <div class="flex flex-wrap items-center gap-1.5"><span id="clientCoupleName" class="font-bold text-slate-900 text-sm sm:text-base"></span><span id="clientEventTypeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-50 text-brand-700"></span></div>
-                                <p id="clientPackageSummary" class="text-[11px] text-slate-500"></p>
+                                <div class="flex flex-wrap items-center gap-2"><span id="clientCoupleName" class="font-bold text-slate-900 text-sm sm:text-base"></span><span id="clientEventTypeBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-700"></span></div>
+                                <p id="clientPackageSummary" class="text-[11px] sm:text-xs text-slate-500 mt-0.5"></p>
                             </div>
                         </div>
                         <button onclick="logout()" class="md:hidden p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50"><i data-lucide="log-out" class="w-4 h-4"></i></button>
                     </div>
-                    <div class="flex items-center justify-between md:justify-end gap-3">
-                        <div class="flex items-center gap-2">
-                            <div class="text-right"><div class="text-[10px] font-semibold text-slate-500">Seçim Kotası</div><div class="text-xs font-bold text-slate-900"><span id="clientQuotaUsed">0</span> / <span id="clientQuotaMax">0</span> seçildi</div></div>
-                            <div class="w-20 h-2 rounded-full bg-slate-100 overflow-hidden"><div id="clientQuotaBar" class="h-full bg-brand-600 rounded-full transition-all" style="width:0%"></div></div>
+                    <div class="flex items-center justify-between md:justify-end gap-4">
+                        <div class="flex items-center gap-2.5">
+                            <div class="text-right"><div class="text-[11px] font-semibold text-slate-500">Seçim Kotası</div><div class="text-xs sm:text-sm font-bold text-slate-900"><span id="clientQuotaUsed">0</span> / <span id="clientQuotaMax">0</span> seçildi</div></div>
+                            <div class="w-24 h-2 rounded-full bg-slate-100 overflow-hidden"><div id="clientQuotaBar" class="h-full bg-brand-600 rounded-full transition-all" style="width:0%"></div></div>
                         </div>
                         <button onclick="logout()" class="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition"><i data-lucide="log-out" class="w-3.5 h-3.5"></i> Çıkış</button>
                     </div>
                 </div>
-                <div class="flex items-center gap-1.5 mt-2.5 overflow-x-auto pb-0.5">
-                    <button onclick="setClientTab('photos')" data-ctab="photos" class="ctab-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-600 text-white">Fotoğraf Seçimi</button>
-                    <button onclick="setClientTab('summary')" data-ctab="summary" class="ctab-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Seçtiklerim &amp; Notlar</button>
-                    <button onclick="setClientTab('design')" data-ctab="design" class="ctab-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Albüm Tasarımı</button>
-                    <button onclick="setClientTab('clips')" data-ctab="clips" class="ctab-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Klipler &amp; İndirme</button>
-                    <button onclick="setClientTab('guests')" data-ctab="guests" class="ctab-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Misafir Davet</button>
+                <div class="flex items-center gap-1.5 mt-3 overflow-x-auto pb-0.5">
+                    <button onclick="setClientTab('photos')" data-ctab="photos" class="ctab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white">Fotoğraf Seçimi</button>
+
+<button type="button" data-ctab="summary" onclick="openStory()" class="ctab-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600">Özetim</button>
+                    <button onclick="setClientTab('design')" data-ctab="design" class="ctab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Albüm Tasarımı</button>
+                    <button onclick="setClientTab('clips')" data-ctab="clips" class="ctab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Klipler &amp; İndirme</button>
+                    <button onclick="setClientTab('guests')" data-ctab="guests" class="ctab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Misafir Davet</button>
                 </div>
             </div>
         </header>
-        <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6">
-            <div id="ctab-photos" class="ctab-panel space-y-4">
-                <div id="clientPhotoFilters" class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                    <button type="button" data-pfilter="all" onclick="setClientPhotoFilter('all')" class="pfilter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-600 text-white">Tümü</button>
-                    <button type="button" data-pfilter="selected" onclick="setClientPhotoFilter('selected')" class="pfilter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Sadece Seçtiklerim</button>
-                    <button type="button" data-pfilter="noted" onclick="setClientPhotoFilter('noted')" class="pfilter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Not Bıraktıklarım</button>
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+            <div id="clientWelcomeScreen" class="lens-screen hidden">
+ <div class="lw-hero"><img id="clientHeroImage" alt="">
+  <div class="lw-brand"><b>LENS</b><span>FOTOĞRAFÇILIK</span></div>
+  <button type="button" onclick="logout()" class="lw-exit">Çıkış</button>
+  <div class="lw-title"><h1>En özel anlarınız.</h1><p>Fotoğraflarınızı inceleyin<br>ve favorilerinizi seçin.</p><i>♥</i></div>
+ </div>
+ <div class="lw-card"><h2 id="welcomeCoupleName"></h2><p><span id="welcomeEventBadge"></span> Çekimi • <span id="welcomeDateVenue"></span></p>
+  <div class="lw-row"><b>Fotoğraf seçiminiz</b><em id="welcomeState">Aktif</em></div>
+  <div class="lw-bar"><div id="welcomeQuotaBar"></div></div>
+  <small><span id="welcomeQuotaLabel"></span> fotoğraf seçildi</small></div>
+ <button type="button" onclick="enterClientSelectionStage()" class="lw-btn">▶ Fotoğrafları İncele</button>
+ <button type="button" onclick="openStory()" class="lw-btn lw-ghost">✨ Özetim</button>
+ <div class="lw-foot">— LENS FOTOĞRAFÇILIK · BURSA —</div>
+</div>
+<div id="clientSubmittedScreen" class="lens-screen hidden">
+ <div class="lw-check">✓</div>
+ <h2 class="lw-h">Seçimleriniz Başarıyla Gönderildi!</h2><p class="lw-p">Seçtiğiniz fotoğraflar tarafımıza ulaşmıştır.<br>Teşekkür ederiz. ♡</p>
+ <div class="lw-card lw-sum"><img id="submittedHeroThumb" alt=""><div><h2 id="submittedCoupleName"></h2><p id="submittedMeta"></p><b id="submittedCount"></b></div></div>
+ <p class="text-sm text-center text-slate-600 my-3">Seçiminiz ve notlarınız stüdyoya gönderildi.<br><b>Tasarımınız düzenlendikten sonra bilgi verilecektir.</b></p>
+ <button type="button" onclick="openStory()" class="lw-btn">✨ Özetim</button>
+ <button type="button" onclick="enterClientSelectionStage()" class="lw-btn lw-ghost">Galeriyi Görüntüle</button>
+ <button type="button" id="submittedUnlockBtn" onclick="requestUnlock()" class="lw-btn lw-ghost">🔓 Seçim İzni İste</button>
+ <button type="button" onclick="returnClientToWelcome()" class="lw-link">Ana Sayfaya Dön</button>
+ <div class="lw-foot">Nice güzel anlarda görüşmek dileğiyle… ♡</div>
+</div>
+<div id="ctab-photos" class="ctab-panel space-y-5">
+                <div id="clientPhotoFilters" class="flex flex-wrap items-center gap-2">
+                    <button type="button" data-pfilter="all" onclick="setClientPhotoFilter('all')" class="pfilter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-brand-600 text-white">Tümü</button>
+                    <button type="button" data-pfilter="selected" onclick="setClientPhotoFilter('selected')" class="pfilter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600">Sadece Seçtiklerim</button>
+                    <button type="button" data-pfilter="noted" onclick="setClientPhotoFilter('noted')" class="pfilter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600">Not Bıraktıklarım</button>
                 </div>
-                <div id="clientPhotosGrid" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-4"></div>
+                <div class="flex gap-2"><input id="quickNoteInput" type="text" placeholder="Fotoğraf notu yazın..." class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs"><button type="button" onclick="submitQuickPhotoNote()" class="px-3 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">Not Ekle</button></div>
+<div id="clientPhotosGrid" class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-4"></div>
             </div>
-            <div id="ctab-summary" class="ctab-panel hidden space-y-5">
-                <div id="clientSummaryContent" class="space-y-4"></div>
-            </div>
-            <div id="ctab-design" class="ctab-panel hidden space-y-5">
+            <div id="ctab-summary" class="ctab-panel hidden space-y-5"><div id="clientSummaryContent" class="space-y-4"></div></div>
+<div id="ctab-design" class="ctab-panel hidden space-y-5">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
                     <div><h3 class="text-sm font-bold text-slate-900">Albüm Tasarım Önizlemesi</h3></div>
                     <button id="approveDesignBtn" onclick="approveClientDesign()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">Tasarımı Onayla</button>
                 </div>
             </div>
             <div id="ctab-clips" class="ctab-panel hidden space-y-5">
-                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-5 rounded-2xl bg-brand-50 border border-brand-100">
-                    <div><h3 class="text-sm font-bold text-brand-900">Fotoğraf İndirme (Tekil &amp; ZIP)</h3></div>
-                    <div class="flex flex-wrap gap-2">
-                        <button onclick="triggerZipDownload(true)" class="px-4 py-3 rounded-xl bg-white border border-brand-200 text-brand-700 text-xs font-bold">Seçilenleri ZIP İndir</button>
-                        <button onclick="triggerZipDownload(false)" class="px-5 py-3 rounded-xl bg-brand-600 text-white text-xs font-bold">Tümünü ZIP İndir</button>
-                    </div>
-                </div>
+                
             </div>
             <div id="ctab-guests" class="ctab-panel hidden space-y-5">
                 <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -380,10 +391,10 @@
                 <div id="guestCodesList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
             </div>
         </main>
-        <div id="clientBottomBar" class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 py-2.5 px-3 sm:px-6">
-            <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <div id="clientBottomBar" class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 py-3 px-4 sm:px-6">
+            <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
                 <div class="text-xs sm:text-sm font-semibold text-slate-700">Albüm Seçimi: <strong id="bottomQuotaText" class="text-brand-600">0 / 0</strong></div>
-                <button id="completeSelectionBtn" onclick="completeClientSelection()" class="px-4 py-2.5 rounded-xl bg-brand-600 text-white font-bold text-xs sm:text-sm">Seçimi Tamamla</button>
+                <button id="completeSelectionBtn" onclick="completeClientSelection()" class="px-5 py-3 rounded-xl bg-brand-600 text-white font-bold text-xs sm:text-sm">Seçimi Tamamla</button>
             </div>
         </div>
     </div>
@@ -454,18 +465,44 @@
             <button onclick="navLightbox(1)" class="absolute right-2 sm:right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white z-10"><i data-lucide="chevron-right" class="w-6 h-6"></i></button>
         </div>
         <div id="lbControlsWrap" class="max-w-3xl w-full mx-auto bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3 flex flex-col sm:flex-row items-center gap-2.5">
-            <button id="lbSelectBtn" type="button" onclick="toggleLightboxSelect()" class="px-4 py-2 rounded-xl text-xs font-bold bg-white/15 text-white border border-white/25 hover:bg-white/25 transition shrink-0">Seç</button>
-            <input id="lbNoteInput" type="text" placeholder="Bu fotoğraf için not yazın..." class="w-full flex-1 rounded-xl bg-white/10 border border-white/20 px-3 py-2 text-xs text-white outline-none">
-            <button type="button" onclick="saveLightboxNote()" class="px-3.5 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-bold shrink-0">Not Kaydet</button>
+            <button id="lbSelectBtn" type="button" onclick="toggleLightboxSelect()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white">Seç / Kaldır</button>
+            <input id="lbNoteInput" type="text" placeholder="Bu fotoğraf için not yazın..." class="flex-1 rounded-xl bg-white/10 border border-white/20 px-3 py-2 text-xs text-white outline-none">
+            <button type="button" onclick="saveLightboxNote()" class="px-3.5 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-bold">Not Kaydet</button>
         </div>
     </div>
 
-    <div id="toast" class="fixed bottom-5 right-5 z-[70] hidden flex items-center gap-2.5 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl text-xs font-semibold animate-fade-in">
-        <i id="toastIcon" data-lucide="check-circle" class="w-4 h-4 text-emerald-400 shrink-0"></i><span id="toastText">İşlem başarılı</span>
-    </div>
+    
 
+    
+<div id="secretVaultModal" class="hidden fixed inset-0 z-[60] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-3 animate-fade-in">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2 text-sm font-bold text-slate-900">
+                    <i data-lucide="lock" class="w-4 h-4 text-brand-600"></i>
+                    <span>Gizli Bağlantı Kasası</span>
+                </div>
+                <button type="button" onclick="closeSecretVault()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+
+            
+
+            <div id="vaultEditStep" class="space-y-2.5">
+                <label class="block text-xs font-semibold text-slate-700">Tailscale / Tunnel Adresi</label>
+                <input id="loginServerUrlInput" type="url" placeholder="https://lens1.tail05ef43.ts.net"
+                       class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-mono text-slate-800 outline-none focus:border-brand-500">
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="saveLoginServerUrl()" class="flex-1 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition">Kaydet ve Test Et</button>
+                    <button type="button" onclick="resetLoginServerUrl()" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 text-xs font-bold transition">Sıfırla</button>
+                </div>
+                <span id="loginServerActiveHint" class="block text-[10px] font-mono text-slate-500 truncate"></span>
+            </div>
+        </div>
+    </div>
     <script src="./assets/js/auth.js"></script>
     <script src="./assets/js/admin.js"></script>
     <script src="./assets/js/client.js"></script>
+    <script src="./assets/js/features.js"></script>
+    <script src="./assets/js/fixes.js"></script>
+    <script src="./assets/js/extra.js"></script>
 </body>
 </html>
