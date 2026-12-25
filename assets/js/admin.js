@@ -220,7 +220,7 @@ function renderCustomersTable() {
     document.getElementById('customersTableBody').innerHTML = list.length ? list.map(c => {
         const rem = Math.max(0, (c.price || 0) - (c.paid || 0));
         return `<tr class="hover:bg-slate-50/80">
-            <td class="py-3 px-4"><div class="font-bold text-slate-900">${escapeHtml(c.name)}</div><div class="text-[11px] text-slate-500 font-mono">${escapeHtml(c.type)} • ${escapeHtml(c.username)} • ${escapeHtml(c.phone)}</div></td>
+            <td class="py-3 px-4"><div class="font-bold text-slate-900">${escapeHtml(c.name)}</div>${activityLine(c)}<div class="text-[11px] text-slate-500 font-mono">${escapeHtml(c.type)} • ${escapeHtml(c.username)} • ${escapeHtml(c.phone)}</div></td>
             <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${c.loggedIn ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}">${c.loggedIn ? 'Giriş Yapıldı' : 'Bekliyor'}</span></td>
             <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${getStatusBadgeClass(c.status)}">${escapeHtml(c.status)}</span>${lateBadge(c)}</td>
             <td class="py-3 px-4 text-xs">${escapeHtml(c.packageName)}<div class="text-[10px] text-slate-400">Kota: ${c.quota}</div></td>

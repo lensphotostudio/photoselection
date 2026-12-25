@@ -22,7 +22,7 @@ function syncClientStageVisibility() {
     const heroUrl = getClientHeroPhotoUrl(c);
     const heroImg = document.getElementById('clientHeroImage');
     const subThumb = document.getElementById('submittedHeroThumb');
-    if (heroImg && heroUrl) heroImg.src = heroUrl;
+    if (heroImg && heroUrl) heroImg.src = buildHqUrl(heroUrl);
     if (subThumb && heroUrl) subThumb.src = heroUrl;
 
     const count = (c.selected || []).length;
@@ -91,7 +91,7 @@ const batchDownloadSelection = new Set();
 function buildHqUrl(photoUrl) {
     if (!photoUrl) return '';
     const baseUrl = photoUrl.split('&hq=')[0].split('?hq=')[0];
-    return baseUrl.includes('?') ? `${baseUrl}&hq=1` : `${baseUrl}?hq=1`;
+    return baseUrl.includes('?') ? `${baseUrl}&hq=2` : `${baseUrl}?hq=2`;
 }
 
 function enqueueHqPrefetch(hqUrl, highPriority = false) {

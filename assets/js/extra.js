@@ -204,3 +204,46 @@ function historyCard(id) {
     });
     return card;
 }
+
+// Müşteri tarafı: ne yaptığını 10 saniyede bir bildirir
+function currentDoing() {
+    const open = id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); };
+    if (document.getElementById('storyOverlay')) return 'Hikâyesini izliyor';
+    if (open('lightboxModal')) return `Fotoğrafı büyüttü: ${activeCustomerPhotos[lightboxIndex]?.filename || ''}`;
+    if (clientStage === 'welcome') return 'Karşılama ekranında';
+    if (clientStage === 'submitted') return 'Seçimini tamamladı ekranında';
+    const tab = document.querySelector('.ctab-btn.bg-brand-600')?.textContent.trim();
+    return tab ? `${tab} sekmesinde` : 'Fotoğraflara bakıyor';
+}
+setInterval(() => {
+    if (!AUTH_TOKEN || document.hidden || !['customer', 'guest'].includes(AUTH_ROLE) || !getClient()) return;
+    apiFetch('/api/ping', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ doing: currentDoing() }) }).catch(() => {});
+}, 10000);
+
+// Genel Bakış: İşlemde Olanlar
+const liveCard = document.createElement('div');
+liveCard.className = 'p-4 rounded-2xl bg-white border border-slate-200 space-y-3';
+liveCard.innerHTML = '<div class="flex gap-2"><button type="button"></button><button type="button"></button></div><div class="space-y-2 text-xs"></div>';
+document.getElementById('sec-dashboard').appendChild(liveCard);
+let liveTab = 0;
+let liveData = { online: [], recent: [] };
+function paintLive() {
+    const list = liveCard.lastElementChild;
+    liveCard.querySelectorAll('button').forEach((b, i) => {
+        b.textContent = i ? 'Son hareketler' : `İşlemde olanlar (${liveData.online.length})`;
+        b.className = 'px-4 py-2 rounded-xl text-xs font-bold ' + (i === liveTab ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-600');
+    });
+    const rows = liveTab ? liveData.recent : liveData.online;
+    list.innerHTML = rows.length ? rows.map(r => `<div onclick="openCustomerDetail(${Number(r.id)})" class="flex justify-between gap-3 p-3 rounded-xl bg-slate-50 cursor-pointer">
+        <span>${liveTab ? '' : '🟢 '}<b>${escapeHtml(r.name)}</b> (${escapeHtml(r.who)}) · ${escapeHtml(liveTab ? r.action : r.doing)}</span>
+        <span class="shrink-0 font-bold text-slate-500">${liveTab ? new Date(r.at).toLocaleString('tr-TR') : `${r.count}/${r.quota} seçildi`}</span></div>`).join('')
+        : `<div class="text-center text-slate-400 py-4">${liveTab ? 'Henüz hareket yok.' : 'Şu an içeride kimse yok.'}</div>`;
+}
+liveCard.querySelectorAll('button').forEach((b, i) => b.onclick = () => { liveTab = i; paintLive(); });
+async function loadLive() {
+    if (!AUTH_TOKEN || AUTH_ROLE !== 'admin' || document.hidden || !liveCard.offsetParent) return;
+    const res = await apiFetch('/api/live');
+    if (res.ok) { liveData = await res.json(); paintLive(); }
+}
+paintLive();
+setInterval(() => loadLive().catch(() => {}), 5000);
