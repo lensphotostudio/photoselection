@@ -157,3 +157,55 @@ button,select,input,.fx-chip span{transition:background-color .15s,border-color 
 #lbImage{max-width:100%;max-height:52dvh;object-fit:contain}
 #lbControlsWrap{flex-wrap:wrap}
 }
+
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (max-width:640px){
+/* iPhone 16px altındaki kutuya dokununca sayfayı yakınlaştırıyor */
+input,select,textarea{font-size:16px!important}
+#clientSubmittedScreen:not(.hidden){position:fixed;inset:0;z-index:25;height:100vh;height:100dvh;max-width:none;overflow-y:auto;background:#fff;padding:8px 16px calc(8px + env(safe-area-inset-bottom));gap:8px;justify-content:safe center}
+#clientSubmittedScreen>*{flex-shrink:0;margin-top:0;margin-bottom:0}
+#clientSubmittedScreen .lw-check{width:56px;height:56px;font-size:30px;margin:8px auto;box-shadow:0 0 0 8px #dbeafe}
+#clientSubmittedScreen .lw-h{font-size:19px;line-height:1.25}
+#clientSubmittedScreen .lw-p,#clientSubmittedScreen p{font-size:12px;line-height:1.35}
+#clientSubmittedScreen .lw-card{padding:10px}
+#clientSubmittedScreen .lw-sum img{width:64px;height:64px}
+#clientSubmittedScreen .lw-card h2{font-size:16px}
+#clientSubmittedScreen .lw-btn{padding:10px;font-size:14px}
+#clientSubmittedScreen .lw-link{padding:2px}
+#clientSubmittedScreen .lw-foot{padding:0;font-size:10px}
+}
+
+.al-box{border:1px solid #dbe6fb;border-radius:16px;padding:10px 6px;background:#fff;text-align:center}
+.al-box>b{font-size:12px}
+.al-line{display:flex;margin-top:8px}
+.al-line button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;font-size:9px;color:#94a3b8;padding:0}
+.al-line button+button::before{content:"";position:absolute;top:10px;right:50%;width:100%;height:2px;background:#e2e8f0}
+.al-line i{position:relative;z-index:1;width:22px;height:22px;border-radius:50%;background:#e2e8f0;font-style:normal;font-weight:800;display:flex;align-items:center;justify-content:center}
+.al-line .done i,.al-line .now i{background:#2563eb;color:#fff}
+.al-line .done::before,.al-line .now::before{background:#2563eb!important}
+.al-line .now{color:#1d4ed8;font-weight:800}
+.al-line .now i{box-shadow:0 0 0 4px #dbeafe}
+.al-admin{margin-bottom:14px}
+/* yumuşak geçişler */
+@keyframes softIn{from{opacity:0}to{opacity:1}}
+.lens-screen,.ctab-panel,.admin-section,[id^="sec-"],[id$="Modal"]{animation:softIn .35s ease both}
+@media (prefers-reduced-motion:reduce){.lens-screen,.ctab-panel,[id^="sec-"],[id$="Modal"]{animation:none}}
+.story-save{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:4;background:#fff;color:#1e3a8a;font-weight:800;font-size:12px;padding:8px 16px;border-radius:99px;white-space:nowrap}
+.sv-wrap{position:fixed;inset:0;z-index:90;background:rgba(2,6,23,.95);display:flex;align-items:center;justify-content:center;padding:16px}
+.sv-box{display:flex;flex-direction:column;align-items:center;gap:10px;color:#fff;text-align:center;font-size:13px}
+.sv-box canvas,.sv-box video{height:62vh;aspect-ratio:9/16;border-radius:16px;background:#000}
+.sv-btn{background:#2563eb;padding:12px 32px;border-radius:99px;font-weight:800}
+.sv-close{font-size:12px;opacity:.7}
+@media (max-width:640px) and (max-height:600px){
+#clientWelcomeScreen .lw-hero{min-height:120px}
+#clientWelcomeScreen .lw-title p,#clientWelcomeScreen .lw-title i{display:none}
+}
+@media (max-width:640px){
+/* iPhone'da 100vh görünen alandan büyüktür; dvh görünen alanı alır */
+#loginScreen,#maintenanceScreen{min-height:100vh;min-height:100dvh;padding-top:8px;padding-bottom:8px}
+/* Tek ekranlık sayfalarda arkadaki sayfa kaymaz */
+html:has(#clientApp:not(.hidden) #clientWelcomeScreen:not(.hidden)),
+html:has(#clientApp:not(.hidden) #clientSubmittedScreen:not(.hidden)){overflow:hidden;height:100%}
+html:has(#clientApp:not(.hidden) .lens-screen:not(.hidden)) body{overflow:hidden;height:100%;overscroll-behavior:none}
+html:has(#clientApp:not(.hidden) .lens-screen:not(.hidden)) #clientApp{min-height:0;height:100%;padding-bottom:0}
+}

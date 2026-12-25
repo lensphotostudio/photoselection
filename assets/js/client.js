@@ -536,7 +536,7 @@ function renderClientClips(c) {
                 </div>
                 ${c.downloadEnabled ? `<a href="${dlUrl}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-[11px] font-bold shrink-0">İndir</a>` : ''}
             </div>
-            <video controls preload="metadata" class="w-full rounded-xl bg-slate-950 aspect-video" src="${streamUrl}"></video>
+            <video controls playsinline preload="metadata" class="w-full rounded-xl bg-slate-950 aspect-video" src="${streamUrl}"></video>
         </div>`;
     }).join('') : `<div class="col-span-full p-8 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center text-xs text-slate-400">Henüz klip yüklenmedi.</div>`;
 }
@@ -897,6 +897,7 @@ function openLightbox(idx) {
     document.getElementById('lbCounter').textContent = `${idx + 1} / ${activeCustomerPhotos.length}`;
     const noteObj = (c.notes || []).find(n => n.code === p.code);
     document.getElementById('lbNoteInput').value = noteObj ? noteObj.text : '';
+    syncNoteButton();
     updateLightboxSelectButton();
 
     const controls = document.getElementById('lbControlsWrap');
@@ -925,16 +926,31 @@ async function toggleLightboxSelect() {
     const p = activeCustomerPhotos[lightboxIndex];
     if (p) await toggleClientPhoto(p.code);
 }
+function savedNote() {
+    const p = activeCustomerPhotos[lightboxIndex], c = getClient();
+    return (c?.notes || []).find(n => n.code === p?.code)?.text || '';
+}
+// Yazı kayıtlı notla aynıysa buton "Notu Sil" olur
+function syncNoteButton() {
+    const b = document.getElementById('lbNoteBtn'), saved = savedNote();
+    const del = Boolean(saved) && document.getElementById('lbNoteInput').value.trim() === saved;
+    b.textContent = del ? 'Notu Sil' : 'Not Kaydet';
+    b.style.background = del ? '#dc2626' : '';
+}
 async function saveLightboxNote() {
     const p = activeCustomerPhotos[lightboxIndex];
     const c = getClient();
     if (!p || !c || isGuestMode) return;
-    const text = (document.getElementById('lbNoteInput').value || '').trim();
+    if (isClientSelectionLocked(c)) return showToast('Seçim kilitli, not değiştirilemez.', 'alert-circle');
+    const input = document.getElementById('lbNoteInput');
+    let text = input.value.trim();
+    if (text && text === savedNote()) text = input.value = '';
     c.notes = (c.notes || []).filter(n => n.code !== p.code);
     if (text) c.notes.push({ code: p.code, text });
     await saveSelectionToBackend(false);
     renderClientGallery();
-    showToast('Not kaydedildi.', 'check-circle');
+    syncNoteButton();
+    showToast(text ? 'Not kaydedildi.' : 'Not silindi.', 'check-circle');
 }
 // ---- Özet hikâyesi (slayt) ----
 let storySlides = [], storyIndex = 0, storyTimer = null, storyAudio = null, storySynth = null;

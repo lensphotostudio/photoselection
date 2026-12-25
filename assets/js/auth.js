@@ -1,6 +1,6 @@
 function openSecretVault() {
-    document.getElementById('loginServerUrlInput').value = FUNNEL_URL;
-    document.getElementById('loginServerActiveHint').textContent = `Aktif API: ${API_BASE}`;
+    document.getElementById('loginServerUrlInput').value = '';
+    document.getElementById('loginServerActiveHint').textContent = '';
     document.getElementById('secretVaultModal').classList.remove('hidden');
 }
 function closeSecretVault() { document.getElementById('secretVaultModal').classList.add('hidden'); }

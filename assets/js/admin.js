@@ -7,6 +7,7 @@ const WORKFLOW_STAGES = [
     'Tasarım onay bekliyor',
     'Tasarım onaylandı',
     'Baskıda',
+    'Teslimata hazır',
     'Teslim edildi'
 ];
 
@@ -291,7 +292,7 @@ function openCustomerDetail(id) {
                     <p>Mevcut PIN: <b class="font-mono">${escapeHtml(c.pin || 'kayıtlı değil, yeni PIN yazın')}</b></p>
                 </div>
                 <div class="flex gap-2 pt-1">
-                    <input id="cdNewPinInput" type="text" placeholder="Yeni PIN (opsiyonel)" class="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-mono">
+                    <input id="cdNewPinInput" type="text" placeholder="Yeni PIN (en az 6 hane)" class="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-mono">
                     <button type="button" onclick="saveCustomerDetailChanges(${c.id})" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">Kaydet</button>
                 </div>
             </div>
