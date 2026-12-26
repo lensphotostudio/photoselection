@@ -1,3 +1,5 @@
+// Karşılaştırma düğmesi: yan yana iki fotoğraf
+const COMPARE_ICON = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" style="display:block"><rect x="3" y="4" width="7.5" height="16" rx="2"/><rect x="13.5" y="4" width="7.5" height="16" rx="2"/></svg>';
 // Teslim süresi sayacı
 function lateBadge(c) {
     const limit = { 'Düzenleme yapılıyor': 7, 'Baskıda': 10 }[c.status];
@@ -48,7 +50,13 @@ function decorateCards() {
             info.className = p.likes ? 'px-2 py-1 rounded-full bg-rose-600 text-white text-[10px] font-bold' : '';
             info.textContent = p.likes ? `❤ ${p.likes} misafir beğendi` : '';
             tools.append(info);
-            if (!isClientSelectionLocked(c)) tools.append(chip(compareFirst === p.code ? '1. seçildi' : '⚖', () => pickCompare(p)));
+            if (!isClientSelectionLocked(c)) {
+                const cmp = chip('', () => pickCompare(p));
+                cmp.title = 'İki fotoğrafı karşılaştır';
+                cmp.setAttribute('aria-label', cmp.title);
+                cmp.innerHTML = compareFirst === p.code ? '1. seçildi' : COMPARE_ICON;
+                tools.append(cmp);
+            }
         }
         holder.appendChild(tools);
     });
@@ -62,7 +70,7 @@ function pickCompare(p) {
     if (!first || first === p) {
         compareFirst = first ? null : p.code;
         renderClientGallery();
-        if (compareFirst) showToast('Şimdi ikinci fotoğrafta ⚖ düğmesine basın.', 'check-circle');
+        if (compareFirst) showToast('Şimdi ikinci fotoğrafta karşılaştır düğmesine basın.', 'check-circle');
         return;
     }
     compareFirst = null;

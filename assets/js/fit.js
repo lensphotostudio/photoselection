@@ -1,7 +1,7 @@
 // Giriş, karşılama ve "gönderildi" ekranları telefona kaydırmadan sığar
 function fitScreens() {
     const phone = window.innerWidth <= 640;
-    ['clientWelcomeScreen', 'clientSubmittedScreen', 'loginScreen'].forEach(id => {
+    ['clientSubmittedScreen', 'loginScreen'].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
         const parts = [...el.children].filter(n => !n.classList.contains('lw-hero') && getComputedStyle(n).position !== 'absolute');

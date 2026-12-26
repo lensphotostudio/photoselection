@@ -392,3 +392,34 @@ html:has(#clientApp:not(.hidden) .lens-screen:not(.hidden)) #clientApp{min-heigh
 .gx #completeSelectionBtn.bg-brand-600{background:linear-gradient(180deg,#3b6fe8,#2650c4);box-shadow:0 8px 20px #2563eb47}
 .gx>main{padding-bottom:40px}
 @media (max-width:640px){.gx>header{position:static}.gx{padding-bottom:140px!important}}
+
+/* Seçim ekranı: sade üst menü ve tam genişlik karşılama fotoğrafı */
+@media (max-width:640px){
+#clientApp.gx>header>div{padding:10px 12px 12px}
+#clientApp.gx>header .w-10.h-10{width:42px;height:42px;border-radius:14px}
+#clientApp.gx #clientCoupleName{font-size:17px}
+.gx .gx-close{width:34px;height:34px;font-size:14px}
+.gx>header .gx-ico{display:none}
+#clientApp.gx>header .flex-col>div:last-child{margin-top:8px;display:block}
+#clientApp.gx>header .flex-col>div:last-child>div{display:flex;align-items:center;gap:12px}
+#clientApp.gx>header .gx-count{display:flex;align-items:baseline;gap:6px}
+#clientApp.gx>header .gx-count div+div{font-size:13px}
+#clientApp.gx>header .w-24{flex:1;height:6px}
+#clientApp.gx>header .gx-tabs{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;margin-top:10px;padding:4px;border-radius:20px;background:#f0f3fc}
+#clientApp.gx>header .gx-tabs .ctab-btn{flex-direction:column;gap:4px;min-width:0;padding:9px 1px 7px;border-radius:16px;background:transparent;box-shadow:none;font-size:10px;line-height:1.15;color:#64709a}
+#clientApp.gx>header .gx-tabs .ctab-btn::before{width:20px;height:20px}
+#clientApp.gx>header .gx-tabs .ctab-btn.bg-brand-600{background:#fff;color:#1d4ed8;box-shadow:0 4px 12px #1e3a8a1f}
+#clientApp.gx #clientPhotoFilters{display:grid;grid-template-columns:auto 1fr 1fr;gap:5px}
+#clientApp.gx #clientPhotoFilters button{justify-content:center;gap:5px;padding:9px 8px;font-size:11px;white-space:nowrap}
+#clientApp.gx #clientPhotoFilters button::before{width:14px;height:14px}
+#clientApp.gx #clientPhotoFilters [data-pfilter=all]{padding:9px 16px}
+
+/* Fotoğraf ekranın üstünü boydan boya kaplar, gerisi kaydırılır */
+#clientWelcomeScreen .lw-hero{flex:0 0 auto;height:min(108vw,54dvh);min-height:300px}
+#clientWelcomeScreen .lw-hero::before{display:none}
+#clientWelcomeScreen .lw-hero>img{object-fit:cover;object-position:center 65%}
+#clientWelcomeScreen .lw-title p,#clientWelcomeScreen .lw-title i{display:none}
+#clientWelcomeScreen .lw-title h1{font-size:32px}
+#clientWelcomeScreen .al-box{order:1}
+#clientWelcomeScreen .lw-foot{order:2;padding:4px 0}
+}
