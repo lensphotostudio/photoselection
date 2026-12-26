@@ -89,7 +89,7 @@ today.id = 'today';
 $id('sec-dashboard').appendChild(today);
 let onlineNow = [];
 const COLUMNS = [
-    ['📸 Seçimde', '#2563eb', ['Fotoğraflar yüklendi']],
+    ['📸 Seçimde', '#2563eb', ['Fotoğraflar yüklendi', 'Müşteri seçim yapıyor']],
     ['🎨 Düzenlemede', '#7c3aed', ['Seçim tamamlandı', 'Düzenleme yapılıyor']],
     ['👀 Tasarım onayında', '#ea580c', ['Tasarım onay bekliyor']],
     ['🖨️ Baskıda', '#db2777', ['Tasarım onaylandı', 'Baskıda'], 'Teslimata hazır', 'Hazır oldu →'],

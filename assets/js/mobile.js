@@ -30,3 +30,19 @@ function markDock() {
     dock.querySelector('[data-go="bell"] em').textContent = notifications.length || '';
 }
 setInterval(markDock, 800);
+
+// Özet açılır açılmaz hikâye görselleri arkada hazırlansın
+const preloaded = new Set();
+const _summaryFast = renderClientSummaryTab;
+renderClientSummaryTab = function () {
+    _summaryFast();
+    const c = getClient();
+    if (!c) return;
+    activeCustomerPhotos.filter(p => (c.selected || []).includes(p.code) && p.portrait !== 0).slice(0, 10).forEach(p => {
+        const url = sharpUrl(p);
+        if (preloaded.has(url)) return;
+        preloaded.add(url);
+        new Image().src = url;
+    });
+    document.querySelector('.story-hero img')?.setAttribute('fetchpriority', 'high');
+};

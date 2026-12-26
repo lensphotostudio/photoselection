@@ -47,8 +47,40 @@ openCustomerDetail = function (id) {
 };
 
 // Özeti Instagram hikâyesi (9:16 video) olarak indirme
-async function makeStoryVideo(slides) {
-    const type = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t));
+async function storyTrack(ac, song) {
+    // Videoya eklenecek ses: çalan şarkı / muzik klasörü, yoksa kısa melodi
+    const out = ac.createMediaStreamDestination();
+    for (const url of [song, ...[1, 2, 3, 4, 5].map(n => `./assets/muzik/${n}.mp3`)].filter(Boolean)) {
+        try {
+            const res = await fetch(url);
+            if (!res.ok) continue;
+            const source = ac.createBufferSource();
+            source.buffer = await ac.decodeAudioData(await res.arrayBuffer());
+            source.loop = true;
+            source.connect(out);
+            return { stream: out.stream, start: () => source.start() };
+        } catch (e) { /* sıradakini dene */ }
+    }
+    const start = () => [261.6, 329.6, 392, 523.3, 220, 261.6, 329.6, 440, 174.6, 220, 261.6, 349.2, 196, 246.9, 293.7, 392]
+        .flatMap(f => [f, f * 2]).forEach((f, i) => {
+            const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * 0.7;
+            o.type = 'triangle';
+            o.frequency.value = f;
+            g.gain.setValueAtTime(0.12, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 1.4);
+            o.connect(g).connect(out);
+            o.start(t);
+            o.stop(t + 1.5);
+        });
+    return { stream: out.stream, start };
+}
+
+async function makeStoryVideo(slides, song) {
+    // iPhone için ses bağlamı dokunma anında açılmalı
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    const ac = Ctx ? new Ctx() : null;
+    ac?.resume();
+    const type = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t));
     const canvas = document.createElement('canvas');
     canvas.width = 720; canvas.height = 1280;
     if (!type || !canvas.captureStream) return showToast('Bu telefon video oluşturmayı desteklemiyor.', 'alert-circle');
@@ -66,7 +98,10 @@ async function makeStoryVideo(slides) {
             return createImageBitmap(blob);
         }));
         const ctx = canvas.getContext('2d'), chunks = [];
-        const rec = new MediaRecorder(canvas.captureStream(30), { mimeType: type, videoBitsPerSecond: 5e6 });
+        const stream = canvas.captureStream(30);
+        const track = ac && await storyTrack(ac, song);
+        if (track) stream.addTrack(track.stream.getAudioTracks()[0]);
+        const rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 5e6, audioBitsPerSecond: 128000 });
         rec.ondataavailable = e => e.data.size && chunks.push(e.data);
         const text = (t, y, font) => { ctx.font = font; ctx.fillText(t || '', 360, y, 660); };
         const draw = (i, k) => {
@@ -94,6 +129,7 @@ async function makeStoryVideo(slides) {
         const done = new Promise(r => rec.onstop = r);
         draw(0, 0);
         rec.start();
+        track?.start();
         const start = performance.now(), per = 2500;
         await new Promise(resolve => {
             const frame = now => {
@@ -106,6 +142,7 @@ async function makeStoryVideo(slides) {
         });
         rec.stop();
         await done;
+        ac?.close();
         const ext = type.includes('mp4') ? 'mp4' : 'webm';
         const file = new File(chunks, `lens-hikaye.${ext}`, { type: type.split(';')[0] });
         const url = URL.createObjectURL(file);
@@ -131,6 +168,6 @@ showStory = function (i) {
     if (!card) return;
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'story-save'; b.textContent = '⬇ Hikâyeyi indir';
-    b.onclick = e => { e.stopPropagation(); const slides = storySlides; closeStory(); makeStoryVideo(slides); };
+    b.onclick = e => { e.stopPropagation(); const slides = storySlides, song = storyAudio?.currentSrc; closeStory(); makeStoryVideo(slides, song); };
     card.appendChild(b);
 };

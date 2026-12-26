@@ -6,14 +6,20 @@ let pushSaved = '';
 async function savePush() {
     const reg = await navigator.serviceWorker.register('./sw.js');
     await navigator.serviceWorker.ready;
+    const keyRes = await fetch(`${API_BASE}/api/push/key`);
+    if (!keyRes.ok) throw new Error(`Sunucu anahtar vermedi (${keyRes.status}). Sunucu güncel değil.`);
+    const { key } = await keyRes.json();
+    const raw = atob(key.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - key.length % 4) % 4));
+    const bytes = Uint8Array.from(raw, ch => ch.charCodeAt(0));
     let sub = await reg.pushManager.getSubscription();
-    if (!sub) {
-        const { key } = await (await fetch(`${API_BASE}/api/push/key`)).json();
-        const raw = atob(key.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - key.length % 4) % 4));
-        sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(raw, ch => ch.charCodeAt(0)) });
+    // Sunucu anahtarı değiştiyse eski kayıt işe yaramaz
+    if (sub && String(new Uint8Array(sub.options.applicationServerKey || [])) !== String(bytes)) {
+        await sub.unsubscribe();
+        sub = null;
     }
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes });
     const res = await apiFetch('/api/push/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscription: sub.toJSON() }) });
-    if (!res.ok) throw new Error('kayıt');
+    if (!res.ok) throw new Error(`Telefon sunucuya kaydedilemedi (${res.status}). Yönetici olarak tekrar giriş yapın.`);
 }
 
 function askPush() {
@@ -153,3 +159,44 @@ new MutationObserver(() => { if (!$id('sec-whatsapp').classList.contains('hidden
     .observe($id('sec-whatsapp'), { attributes: true, attributeFilter: ['class'] });
 if (AUTH_TOKEN && AUTH_ROLE === 'admin') loadDisks();
 showSettings();
+
+// Tek dokunuşla kurulum ve teşhis: hangi adımda takıldığını yazar
+async function pushDoctor() {
+    const box = make('div', 'push-ask', '<div><h3>🔔 Bildirim testi</h3><div class="push-steps"></div><button type="button" class="lp-save">Kapat</button></div>');
+    box.querySelector('button').onclick = () => box.remove();
+    document.body.appendChild(box);
+    const say = (ok, text) => box.querySelector('.push-steps').appendChild(make('p', '', '')).textContent = `${ok ? '✅' : '❌'} ${text}`;
+    // iPhone izin penceresi yalnızca dokunma anında açılır: önce izin iste
+    const permission = canPush ? await Notification.requestPermission() : '';
+    if (!canPush) return say(false, location.protocol !== 'https:'
+        ? 'Bu dosya bilgisayardan açılmış. Telefonda siteyi https adresinden açın.'
+        : 'iPhone’da siteyi Safari > Paylaş > Ana Ekrana Ekle ile ekleyip o simgeden açın (iOS 16.4+).');
+    if (permission !== 'granted') return say(false, 'İzin kapalı. iPhone Ayarlar > Bildirimler > Lens bölümünden açın.');
+    say(true, 'Bildirim izni açık');
+    try {
+        const status = await (await fetch(`${API_BASE}/api/status`)).json();
+        if (status.version !== 21) return say(false, `Sunucu eski sürümde (${status.version || '?'}). Yeni dosyaları C:\\LensStudio\\backend içine kopyalayıp a.bat ile yeniden başlatın.`);
+        say(true, 'Sunucu güncel');
+        await savePush();
+        say(true, 'Bu telefon kaydedildi');
+        const res = await apiFetch('/api/push/check', { method: 'POST' });
+        if (!res.ok) return say(false, `Deneme gönderilemedi (${res.status}).`);
+        const d = await res.json();
+        say(d.count > 0, d.count ? 'Deneme bildirimi gönderildi, birkaç saniye içinde gelmeli' : `Gönderilemedi: ${d.error || 'kayıtlı cihaz yok'}`);
+    } catch (e) {
+        say(false, e.message || 'Sunucuya ulaşılamadı. Bilgisayar, sunucu ve Tailscale açık mı?');
+    }
+}
+function doctorButton() {
+    const b = make('button', 'lp-save', '');
+    b.type = 'button';
+    b.textContent = '📲 Bu telefonda bildirimleri aç ve dene';
+    b.onclick = e => { e.stopPropagation(); pushDoctor(); };
+    return b;
+}
+pushCard.querySelector('h3').after(doctorButton());
+const _paintPop = paintPop;
+paintPop = function () {
+    _paintPop();
+    pop.prepend(doctorButton());
+};

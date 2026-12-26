@@ -406,7 +406,7 @@ async function downloadFileWithAuth(path, fallbackName) {
         setTimeout(() => URL.revokeObjectURL(url), 2000);
         showToast(`${filename} indirildi.`, 'check-circle');
     } catch (_) {
-        showToast('Sunucuya bağlanılamadı.', 'alert-circle');
+        showToast('Lütfen 15 Dakika Sonra Tekrar Deneyiniz..', 'alert-circle');
     }
 }
 
@@ -955,7 +955,7 @@ async function saveLightboxNote() {
 // ---- Özet hikâyesi (slayt) ----
 let storySlides = [], storyIndex = 0, storyTimer = null, storyAudio = null, storySynth = null;
 const STORY_MS = 5000;
-const sharpUrl = p => `${p.url}&hq=2`;
+const sharpUrl = p => `${p.url}&hq=${window.innerWidth <= 640 ? 3 : 2}`;
 
 const STORY_WORDS = [
     ['Bir varmış', 'bir de hep olacakmış'], ['O bakış', 'bin kelimeye bedel'], ['Kalbin fotoğrafı', 'tam da böyle çekilir'],
