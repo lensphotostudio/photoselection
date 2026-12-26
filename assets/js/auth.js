@@ -190,7 +190,8 @@ function mapCustomerRow(r) {
         designPages: Array.isArray(r.design_pages_json) ? r.design_pages_json : [],
         clipsList: Array.isArray(r.clips_json) ? r.clips_json : [],
         guestCodes: (r.guest_invites || []).filter(g => !g.is_revoked).map(g => g.code),
-        selected: []
+        selected: r.selected_codes || [],
+        hasAlbum: r.has_album !== false
     };
 }
 

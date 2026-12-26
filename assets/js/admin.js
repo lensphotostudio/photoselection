@@ -130,6 +130,7 @@ function getStatusBadgeClass(status) {
         'Tasarım onay bekliyor': 'bg-orange-50 text-orange-700 border border-orange-200',
         'Tasarım onaylandı': 'bg-teal-50 text-teal-700 border border-teal-200',
         'Baskıda': 'bg-fuchsia-50 text-fuchsia-700 border border-fuchsia-200',
+        'Teslimata hazır': 'bg-amber-50 text-amber-700 border border-amber-200',
         'Teslim edildi': 'bg-purple-50 text-purple-700 border border-purple-200'
     };
     return map[status] || 'bg-slate-100 text-slate-600';

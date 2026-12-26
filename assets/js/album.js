@@ -1,14 +1,35 @@
 // Albüm durumu çizgisi
-const ALBUM_STEPS = [
-    ['Çekim', 'Rezervasyon yapıldı', 'Rezervasyon alındı', 'Çekim yapıldı'], ['Fotoğraflar', 'Fotoğraflar yüklendi', 'Müşteri seçim yapıyor'],
-    ['Seçim', 'Seçim tamamlandı'], ['Tasarım', 'Düzenleme yapılıyor', 'Tasarım onay bekliyor', 'Tasarım onaylandı'], ['Baskı', 'Baskıda'],
-    ['Hazır', 'Teslimata hazır'], ['Teslim', 'Teslim edildi']
-];
-const stepOf = status => Math.max(0, ALBUM_STEPS.findIndex(s => s.slice(1).includes(status)));
+// Aşamalar ve renkleri (albüm çizgisi ve ana ekran aynı listeyi kullanır)
+const STAGE_COLORS = ['#64748b', '#4f46e5', '#2563eb', '#059669', '#7c3aed', '#ea580c', '#0d9488', '#db2777', '#d97706', '#16a34a'];
+const ALBUM_STEPS = WORKFLOW_STAGES.map((s, i) => [s, STAGE_COLORS[i]]);
+const STAGE_ALIASES = { 'Rezervasyon alındı': 'Rezervasyon yapıldı', 'Müşteri seçim yapıyor': 'Fotoğraflar yüklendi' };
+const stepOf = status => Math.max(0, WORKFLOW_STAGES.indexOf(STAGE_ALIASES[status] || status));
 
 function albumLine(status, clickable) {
     const now = stepOf(status);
-    return `<div class="al-line">${ALBUM_STEPS.map((s, i) => `<button type="button" data-step="${i}" ${clickable ? '' : 'disabled'} class="${i < now ? 'done' : i === now ? 'now' : ''}"><i>${i < now ? '✓' : i + 1}</i><span>${s[0]}</span></button>`).join('')}</div>`;
+    return `<div class="al-line al-color">${ALBUM_STEPS.map(([name, color], i) => `<button type="button" style="--s:${color}" data-step="${i}" ${clickable ? '' : 'disabled'} class="${i < now ? 'done' : i === now ? 'now' : ''}"><i>${i < now ? '✓' : i + 1}</i><span>${name}</span></button>`).join('')}</div>`;
+}
+
+// Müşterinin gördüğü sade görünüm: şu anki aşama, ince çizgi ve istenirse tüm liste
+const CLIENT_TEXT = [
+    ['Rezervasyonunuz alındı', 'Güzel gününüzü sabırsızlıkla bekliyoruz.'],
+    ['Çekiminiz tamamlandı', 'Fotoğraflarınızı hazırlıyoruz.'],
+    ['Fotoğraflarınız yüklendi', 'Favorilerinizi dilediğiniz gibi seçebilirsiniz.'],
+    ['Seçiminiz bize ulaştı', 'Teşekkür ederiz, sıra bizde.'],
+    ['Albümünüz düzenleniyor', 'Her kareye özenle dokunuyoruz.'],
+    ['Tasarım onayınızı bekliyor', 'Albümünüze göz atıp onaylayabilirsiniz.'],
+    ['Tasarım onaylandı', 'Albümünüz baskıya hazırlanıyor.'],
+    ['Albümünüz baskıda', 'Anılarınız sayfalara dönüşüyor.'],
+    ['Albümünüz hazır', 'Dilediğiniz zaman teslim alabilirsiniz.'],
+    ['Teslim edildi', 'Mutluluğunuz daim olsun.']
+];
+
+function clientAlbum(status) {
+    const now = stepOf(status), total = CLIENT_TEXT.length;
+    const state = i => i < now || now === total - 1 ? 'done' : i === now ? 'now' : '';
+    return `<small>Albümünüzün yolculuğu</small><h4>${CLIENT_TEXT[now][0]}</h4><p>${CLIENT_TEXT[now][1]}</p>
+        <div class="al-bar">${CLIENT_TEXT.map((_, i) => `<i class="${state(i)}"></i>`).join('')}</div>
+        <details><summary>Tüm aşamalar · ${now + 1}/${total}</summary><ol>${CLIENT_TEXT.map(([title], i) => `<li class="${state(i)}">${title}</li>`).join('')}</ol></details>`;
 }
 
 const _syncStage = syncClientStageVisibility;
@@ -19,9 +40,9 @@ syncClientStageVisibility = function () {
     ['clientWelcomeScreen', 'clientSubmittedScreen'].forEach(id => {
         const screen = document.getElementById(id), card = screen.querySelector('.lw-card');
         let box = screen.querySelector('.al-box');
-        if (!box) { box = document.createElement('div'); box.className = 'al-box'; card.after(box); }
-        const html = '<b>Albümünüz nerede?</b>' + albumLine(c.status, false);
-        if (box.innerHTML !== html) box.innerHTML = html;
+        if (!box) { box = document.createElement('div'); box.className = 'al-box al-soft'; card.after(box); }
+        // Yalnızca aşama değişince yeniden çizilir; açılan liste kapanmasın
+        if (box.dataset.status !== c.status) { box.dataset.status = c.status; box.innerHTML = clientAlbum(c.status); }
     });
 };
 
@@ -36,7 +57,7 @@ openCustomerDetail = function (id) {
     box.onclick = async e => {
         const b = e.target.closest('[data-step]');
         if (!b) return;
-        const status = ALBUM_STEPS[b.dataset.step][1];
+        const status = ALBUM_STEPS[b.dataset.step][0];
         if (!confirm(`Aşama "${status}" yapılsın mı?`)) return;
         const res = await apiFetch(`/api/customers/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status }) });
         if (!res.ok) return showToast('Aşama değiştirilemedi.', 'alert-circle');

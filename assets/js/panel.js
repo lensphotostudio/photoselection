@@ -88,13 +88,10 @@ const today = make('div', 'lp-today');
 today.id = 'today';
 $id('sec-dashboard').appendChild(today);
 let onlineNow = [];
-const COLUMNS = [
-    ['📸 Seçimde', '#2563eb', ['Fotoğraflar yüklendi', 'Müşteri seçim yapıyor']],
-    ['🎨 Düzenlemede', '#7c3aed', ['Seçim tamamlandı', 'Düzenleme yapılıyor']],
-    ['👀 Tasarım onayında', '#ea580c', ['Tasarım onay bekliyor']],
-    ['🖨️ Baskıda', '#db2777', ['Tasarım onaylandı', 'Baskıda'], 'Teslimata hazır', 'Hazır oldu →'],
-    ['🎁 Teslime hazır', '#059669', ['Teslimata hazır'], 'Teslim edildi', 'Teslim edildi ✓']
-];
+const NEXT_BUTTON = {
+    'Baskıda': ['Teslimata hazır', 'Hazır oldu →'],
+    'Teslimata hazır': ['Teslim edildi', 'Teslim edildi ✓']
+};
 async function moveStage(id, status) {
     const res = await apiFetch(`/api/customers/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status }) });
     if (!res.ok) return showToast('Aşama değiştirilemedi.', 'alert-circle');
@@ -107,12 +104,16 @@ function paintToday() {
     today.innerHTML = `<div class="lp-hero"><h2>Bugün ne yapmalıyım?</h2><p>${todo.length ? todo.length + ' iş seni bekliyor' : 'Bekleyen iş yok, her şey yolunda ✨'}</p>
         ${onlineNow.map(o => `<p>🟢 <b>${escapeHtml(o.name)}</b> · ${escapeHtml(o.doing)}</p>`).join('')}</div><div class="lp-todo"></div><div class="lp-cols"></div>`;
     today.children[1].append(...todo.slice(0, 5).map(notifRow));
-    COLUMNS.forEach(([title, color, list, next, label]) => {
-        const jobs = customers.filter(c => list.includes(c.status));
-        const col = make('div', 'lp-col', `<b>${title}<span>${jobs.length}</span></b>`);
+    ALBUM_STEPS.forEach(([stage, color], i) => {
+        const all = customers.filter(c => WORKFLOW_STAGES[stepOf(c.status)] === stage);
+        // Teslim edilenler zamanla birikir: ana ekranda son 5 tanesi görünür
+        const jobs = stage === 'Teslim edildi' ? all.slice(0, 5) : all;
+        const col = make('div', 'lp-col', `<b>${stage}<span>${all.length}</span></b>`);
         col.style.setProperty('--c', color);
+        const [next, label] = NEXT_BUTTON[stage] || [];
         jobs.forEach(c => {
-            const card = make('div', 'lp-job', `<b>${escapeHtml(c.name)}</b><small>${list[0] === 'Fotoğraflar yüklendi' ? `${c.selectedCount}/${c.quota} seçildi` : escapeHtml(c.status)}</small>`);
+            const note = stage === 'Fotoğraflar yüklendi' ? `${c.selectedCount}/${c.quota} seçildi` : (c.date || '').split('-').reverse().join('.');
+            const card = make('div', 'lp-job', `<b>${escapeHtml(c.name)}</b><small>${escapeHtml(note)}</small>`);
             card.onclick = () => openCustomerDetail(c.id);
             if (next) {
                 const b = make('button', '');
@@ -176,7 +177,7 @@ const messages = [
     { label: '🖨️ Baskı', keys: ['confirm_printing'] },
     { label: '🎁 Teslim', keys: ['confirm_delivered'] },
     { label: '💳 Ödeme hatırlatması', keys: ['payment_reminder', 'remind_pay'] },
-    { label: '📅 Yarın çekim', keys: ['remind_event'] },
+    { label: '📅 Çekimden 1-2 gün önce (otomatik)', keys: ['event_soon'] },
     { label: '⭐ Yorum isteği', keys: ['remind_review'] },
     { label: '💐 Yıl dönümü', keys: ['remind_anniv'] }
 ];

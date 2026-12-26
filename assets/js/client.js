@@ -406,7 +406,7 @@ async function downloadFileWithAuth(path, fallbackName) {
         setTimeout(() => URL.revokeObjectURL(url), 2000);
         showToast(`${filename} indirildi.`, 'check-circle');
     } catch (_) {
-        showToast('Lütfen 15 Dakika Sonra Tekrar Deneyiniz..', 'alert-circle');
+        showToast('Sunucuya bağlanılamadı.', 'alert-circle');
     }
 }
 

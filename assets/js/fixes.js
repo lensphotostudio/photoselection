@@ -182,18 +182,12 @@ setInterval(() => { if (AUTH_ROLE === 'admin' && !waBox.classList.contains('hidd
 setTimeout(async () => {
     try {
         const d = await (await fetch(`${API_BASE}/api/status`)).json();
-        if (d.version !== 21) document.body.insertAdjacentHTML('afterbegin', '<div style="position:fixed;bottom:0;left:0;right:0;z-index:200;background:#b91c1c;color:#fff;padding:10px;text-align:center;font-weight:700">Sunucu eski sürümde: yeni sunucu klasörünü kopyalayıp yeniden başlatın. Ayarlar aksi halde kaydedilmez.</div>');
+        if (d.version !== 22) document.body.insertAdjacentHTML('afterbegin', '<div style="position:fixed;bottom:0;left:0;right:0;z-index:200;background:#b91c1c;color:#fff;padding:10px;text-align:center;font-weight:700">Sunucu eski sürümde: yeni sunucu klasörünü kopyalayıp yeniden başlatın. Ayarlar aksi halde kaydedilmez.</div>');
     } catch (_) {}
 }, 1500);
 
 // Kota dolmadan tamamlarken uyar
-const _complete = completeClientSelection;
-completeClientSelection = function () {
-    const c = getClient();
-    const left = c ? c.quota - (c.selected || []).length : 0;
-    if (left > 0 && !isClientSelectionLocked(c) && !confirm(`${left} hakkınız daha var, emin misiniz?`)) return;
-    return _complete();
-};
+
 
 // Hatırlatmalarda tek onay düğmesi
 const _renderNotifications = renderNotifications;
