@@ -69,10 +69,10 @@ function ensureCustomerToolbarExtras() {
 }
 
 function exportAllCustomersCsv() {
-    const headers = ['ID', 'Müşteri Adı', 'Kullanıcı Adı', 'Telefon', 'Tür', 'Tarih', 'Saat', 'Aşama', 'Paket', 'Kota', 'Toplam Ücret', 'Alınan', 'Kalan', 'Kapak Kodu', 'Kanvas Kodu'];
+    const headers = ['ID', 'Müşteri Adı', 'Kullanıcı Adı', 'Telefon', 'Tür', 'Tarih', 'Saat', 'Aşama', 'Paket', 'Kota', 'Toplam Ücret', 'Alınan', 'Kalan', 'Kapak Kodu', 'Kanvas Kodu', 'Poster Kodu'];
     const rows = customers.map(c => [
         c.id, c.name, c.username, c.phone, c.type, c.date, c.time, c.status, c.packageName, c.quota,
-        c.price, c.paid, Math.max(0, (c.price || 0) - (c.paid || 0)), c.coverCode || '', c.canvasCode || ''
+        c.price, c.paid, Math.max(0, (c.price || 0) - (c.paid || 0)), c.coverCode || '', c.canvasCode || '', c.posterCode || ''
     ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';'));
     const csv = '\uFEFF' + headers.join(';') + '\n' + rows.join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -251,7 +251,7 @@ function openCustomerDetail(id) {
     const selectedCodes = Array.isArray(c.selected) ? c.selected : [];
     const noteCodes = notes.map(n => n.code).filter(Boolean);
     const noteOrQuery = noteCodes.join(' OR ');
-    const allSearchCodes = Array.from(new Set([...selectedCodes, ...noteCodes, c.coverCode, c.canvasCode].filter(Boolean)));
+    const allSearchCodes = Array.from(new Set([...selectedCodes, ...noteCodes, c.coverCode, c.canvasCode, c.posterCode].filter(Boolean)));
     const allOrQuery = allSearchCodes.join(' OR ');
     const doneMap = getNoteDoneMap(c.id);
     const isTimerExpired = Boolean(c.lockTimerEnd && Date.now() >= Number(c.lockTimerEnd));
@@ -338,6 +338,10 @@ function openCustomerDetail(id) {
                 <span class="text-emerald-600 font-bold">Seçilen Kanvas Tablo:</span>
                 <span class="font-mono font-bold text-emerald-900 ml-1">${escapeHtml(c.canvasCode || 'Henüz seçilmedi')}</span>
             </div>
+            ${c.poster !== 'Yok' || c.posterCode ? `<div class="p-3 rounded-xl bg-orange-50/60 border border-orange-200 text-xs">
+                <span class="text-orange-600 font-bold">Seçilen Poster:</span>
+                <span class="font-mono font-bold text-orange-900 ml-1">${escapeHtml(c.posterCode || 'Henüz seçilmedi')}</span>
+            </div>` : ''}
         </div>
 
         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
@@ -479,7 +483,7 @@ function copyOrQuery(customerId, mode) {
     const selectedCodes = Array.isArray(c.selected) ? c.selected.filter(Boolean) : [];
     const codes = mode === 'notes'
         ? Array.from(new Set(noteCodes))
-        : Array.from(new Set([...selectedCodes, ...noteCodes, c.coverCode, c.canvasCode].filter(Boolean)));
+        : Array.from(new Set([...selectedCodes, ...noteCodes, c.coverCode, c.canvasCode, c.posterCode].filter(Boolean)));
     if (!codes.length) {
         return showToast(mode === 'notes' ? 'Notlu fotoğraf kodu bulunamadı.' : 'Kopyalanacak fotoğraf kodu yok.', 'alert-circle');
     }
@@ -490,7 +494,7 @@ function buildOrderSummaryText(c) {
     const notes = Array.isArray(c.notes) ? c.notes : [];
     const selectedCodes = Array.isArray(c.selected) ? c.selected.filter(Boolean) : [];
     const noteCodes = notes.map(n => String(n.code || '').trim()).filter(Boolean);
-    const allCodes = Array.from(new Set([...selectedCodes, ...noteCodes, c.coverCode, c.canvasCode].filter(Boolean)));
+    const allCodes = Array.from(new Set([...selectedCodes, ...noteCodes, c.coverCode, c.canvasCode, c.posterCode].filter(Boolean)));
     const doneMap = getNoteDoneMap(c.id);
 
     const lines = [
@@ -503,6 +507,7 @@ function buildOrderSummaryText(c) {
         '=== 2. KAPAK & KANVAS SEÇİMİ ===',
         `Albüm Kapağı: ${c.coverCode || 'Seçilmedi'}`,
         `Kanvas Tablo: ${c.canvasCode || 'Seçilmedi'}`,
+        ...(c.poster !== 'Yok' ? [`Poster: ${c.posterCode || 'Seçilmedi'}`] : []),
         '',
         '=== 3. FOTOĞRAF BAZLI NOTLAR (Sadece not yazılanlar) ===',
         ...(notes.length
@@ -634,7 +639,8 @@ async function saveCustomerHddPath(customerId, stage = 'raw') {
     await loadStateFromBackend();
     renderCustomersTable();
     openCustomerDetail(customerId);
-    showToast(`${d.count} fotoğraf (${stage}) işlendi.`, 'check-circle');
+    showToast(`${d.count} fotoğraf bulundu, hazırlanıyor. Bitince müşteriye açılır.`, 'check-circle');
+    watchPreparing(customerId);
 }
 
 async function scanCustomerDesignPages(customerId) {

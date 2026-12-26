@@ -127,7 +127,7 @@ async function pushDoctor() {
     say(true, 'Bildirim izni açık');
     try {
         const status = await (await fetch(`${API_BASE}/api/status`)).json();
-        if (status.version !== 22) return say(false, `Sunucu eski sürümde (${status.version || '?'}). Yeni dosyaları C:\\LensStudio\\backend içine kopyalayıp a.bat ile yeniden başlatın.`);
+        if (status.version !== 23) return say(false, `Sunucu eski sürümde (${status.version || '?'}). Yeni dosyaları C:\\LensStudio\\backend içine kopyalayıp a.bat ile yeniden başlatın.`);
         say(true, 'Sunucu güncel');
         await savePush();
         say(true, 'Bu telefon kaydedildi');

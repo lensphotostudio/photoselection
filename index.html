@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="tr">
-<link rel="icon" type="image/png" sizes="512x512" href="assets/ikon-512.png">
+<link rel="icon" type="image/png" sizes="512x512" href="assets\ikon-512.png">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -312,7 +312,7 @@
     </div>
 
     <!-- ======================= 3. MÜŞTERİ GALERİSİ ======================= -->
-    <div id="clientApp" class="hidden min-h-screen bg-white flex flex-col pb-24">
+    <div id="clientApp" class="hidden gx min-h-screen bg-white flex flex-col pb-24">
         <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
                 <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
@@ -324,17 +324,17 @@
                                 <p id="clientPackageSummary" class="text-[11px] sm:text-xs text-slate-500 mt-0.5"></p>
                             </div>
                         </div>
-                        <button onclick="logout()" class="md:hidden p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50"><i data-lucide="log-out" class="w-4 h-4"></i></button>
+                        <button type="button" onclick="returnClientToWelcome()" aria-label="Ana sayfaya dön" class="gx-close md:hidden">✕</button>
                     </div>
                     <div class="flex items-center justify-between md:justify-end gap-4">
                         <div class="flex items-center gap-2.5">
-                            <div class="text-right"><div class="text-[11px] font-semibold text-slate-500">Seçim Kotası</div><div class="text-xs sm:text-sm font-bold text-slate-900"><span id="clientQuotaUsed">0</span> / <span id="clientQuotaMax">0</span> seçildi</div></div>
+                            <span class="gx-ico gx-img"></span><div class="gx-count"><div class="text-[11px] font-semibold text-slate-500">Seçilen Fotoğraf</div><div class="text-xs sm:text-sm font-bold text-slate-900"><span id="clientQuotaUsed">0</span> / <span id="clientQuotaMax">0</span> seçildi</div></div>
                             <div class="w-24 h-2 rounded-full bg-slate-100 overflow-hidden"><div id="clientQuotaBar" class="h-full bg-brand-600 rounded-full transition-all" style="width:0%"></div></div>
                         </div>
                         <button onclick="logout()" class="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition"><i data-lucide="log-out" class="w-3.5 h-3.5"></i> Çıkış</button>
                     </div>
                 </div>
-                <div class="flex items-center gap-1.5 mt-3 overflow-x-auto pb-0.5">
+                <div class="gx-tabs flex items-center gap-1.5 mt-3 overflow-x-auto pb-0.5">
                     <button onclick="setClientTab('photos')" data-ctab="photos" class="ctab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white">Fotoğraf Seçimi</button>
 
 <button type="button" data-ctab="summary" onclick="openStory()" class="ctab-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600">Özetim</button>
@@ -402,7 +402,7 @@
         </main>
         <div id="clientBottomBar" class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 py-3 px-4 sm:px-6">
             <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-                <div class="text-xs sm:text-sm font-semibold text-slate-700">Albüm Seçimi: <strong id="bottomQuotaText" class="text-brand-600">0 / 0</strong></div>
+                <div class="gx-total text-xs sm:text-sm font-semibold text-slate-700"><span class="gx-ico gx-img"></span>Albüm Seçimi: <strong id="bottomQuotaText" class="text-brand-600">0 / 0</strong></div>
                 <button id="completeSelectionBtn" onclick="completeClientSelection()" class="px-5 py-3 rounded-xl bg-brand-600 text-white font-bold text-xs sm:text-sm">Seçimi Tamamla</button>
             </div>
         </div>
@@ -521,5 +521,6 @@
     <script src="./assets/js/secim.js"></script>
     <script src="./assets/js/sablon.js"></script>
     <script src="./assets/js/asama.js"></script>
+    <script src="./assets/js/hazirlik.js"></script>
 </body>
 </html>

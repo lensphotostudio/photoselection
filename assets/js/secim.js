@@ -7,7 +7,7 @@ saveSelectionToBackend = function (finalize = false) {
         const names = activeCustomerPhotos.filter(p => (c.selected || []).includes(p.code)).map(p => p.filename);
         const res = await apiFetch(`/api/customers/${c.id}/selection`, {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ selected_filenames: names, cover_code: c.coverCode || '', canvas_code: c.canvasCode || '', notes: c.notes || [], finalize })
+            body: JSON.stringify({ selected_filenames: names, cover_code: c.coverCode || '', canvas_code: c.canvasCode || '', poster_code: c.posterCode || '', notes: c.notes || [], finalize })
         });
         if (!res.ok) {
             const d = await res.json().catch(() => ({}));
@@ -30,8 +30,10 @@ function missingPicks(c) {
     const list = [];
     if (!c.coverCode) list.push(['cover', '📖 Albüm kapağı']);
     if (c.canvas && c.canvas !== 'Yok' && !c.canvasCode) list.push(['canvas', '🖼️ Kanvas tablo']);
+    if (c.poster && c.poster !== 'Yok' && !c.posterCode) list.push(['poster', '🪧 Poster']);
     return list;
 }
+const pickCode = (c, kind) => ({ cover: c.coverCode, canvas: c.canvasCode, poster: c.posterCode })[kind];
 
 function showMissingPicks(send) {
     const c = getClient();
@@ -51,7 +53,7 @@ function showMissingPicks(send) {
             <p>${left ? 'Aşağıdan fotoğrafa dokunarak kolayca seçebilirsiniz.' : hak ? 'Dilerseniz birkaç güzel anı daha ekleyebilirsiniz.' : 'Artık seçiminizi gönderebilirsiniz.'}</p>
             ${hak ? `<div class="mp-hak"><b>${hak}</b><span>fotoğraf seçme hakkınız daha var<small>${(c.selected || []).length} / ${c.quota} seçildi</small></span></div>` : ''}<p></p>
             ${wanted.map(([kind, title]) => {
-                const code = kind === 'cover' ? c.coverCode : c.canvasCode;
+                const code = pickCode(c, kind);
                 return `<div class="mp-head"><b>${title}</b><em class="${code ? 'ok' : ''}">${code ? '✓ Seçildi' : 'Seçilmedi'}</em></div>
                 <div class="mp-row">${photos.map(p => `<button type="button" data-kind="${kind}" data-code="${escapeHtml(p.code)}" class="${p.code === code ? 'on' : ''}"><img loading="lazy" src="${p.url}" alt=""></button>`).join('')}</div>`;
             }).join('')}

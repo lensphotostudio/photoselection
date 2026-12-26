@@ -22,7 +22,10 @@ function syncClientStageVisibility() {
     const heroUrl = getClientHeroPhotoUrl(c);
     const heroImg = document.getElementById('clientHeroImage');
     const subThumb = document.getElementById('submittedHeroThumb');
-    if (heroImg && heroUrl) heroImg.src = buildHqUrl(heroUrl);
+    if (heroImg && heroUrl) {
+        heroImg.src = buildHqUrl(heroUrl);
+        heroImg.parentElement.style.setProperty('--hero', `url("${buildHqUrl(heroUrl)}")`);
+    }
     if (subThumb && heroUrl) subThumb.src = heroUrl;
 
     const count = (c.selected || []).length;
@@ -279,6 +282,10 @@ function renderClientSummaryTab() {
                 <div class="text-[11px] font-semibold text-emerald-700">Kanvas Tablo</div>
                 <div class="text-sm font-mono font-bold text-emerald-900 mt-1">${escapeHtml(c.canvasCode || 'Henüz seçilmedi')}</div>
             </div>
+            ${c.poster && c.poster !== 'Yok' ? `<div class="p-4 rounded-2xl bg-orange-50 border border-orange-100">
+                <div class="text-[11px] font-semibold text-orange-700">Poster</div>
+                <div class="text-sm font-mono font-bold text-orange-900 mt-1">${escapeHtml(c.posterCode || 'Henüz seçilmedi')}</div>
+            </div>` : ''}
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
@@ -615,12 +622,14 @@ function renderClientGallery() {
         const noteObj = (c.notes || []).find(n => n.code === p.code);
         const isCover = c.coverCode === p.code;
         const isCanvas = c.canvasCode === p.code;
+        const isPoster = c.posterCode === p.code;
         return `<div class="group bg-white rounded-2xl overflow-hidden border ${isSel ? 'border-brand-600 ring-2 ring-brand-600/25' : 'border-slate-200'} shadow-sm relative">
             <div onclick="openLightbox(${idx})" class="relative aspect-[4/3] bg-slate-100 cursor-zoom-in overflow-hidden">
                 <img src="${p.url}" alt="${escapeHtml(p.filename)}" loading="lazy" decoding="async" class="w-full h-full object-cover">
                 <div class="absolute top-1.5 left-1.5 flex flex-wrap gap-1">
                     ${isCover ? '<span class="px-1.5 py-0.5 rounded-full bg-indigo-600 text-white text-[9px] font-bold">Kapak</span>' : ''}
                     ${isCanvas ? '<span class="px-1.5 py-0.5 rounded-full bg-emerald-600 text-white text-[9px] font-bold">Kanvas</span>' : ''}
+                    ${isPoster ? '<span class="px-1.5 py-0.5 rounded-full bg-orange-600 text-white text-[9px] font-bold">Poster</span>' : ''}
                 </div>
             </div>
             ${canEdit ? `
@@ -635,6 +644,7 @@ function renderClientGallery() {
                     <button type="button" class="${isSel ? 'on' : ''}" onclick="toggleClientPhoto('${escapeHtml(p.code)}')">${isSel ? '✓ Seçildi' : 'Seç'}</button>
                     <button type="button" class="${isCover ? 'on' : ''}" onclick="toggleCoverOrCanvas('${escapeHtml(p.code)}','cover')">Kapak</button>
                     ${c.canvas && c.canvas !== 'Yok' ? `<button type="button" class="${isCanvas ? 'on' : ''}" onclick="toggleCoverOrCanvas('${escapeHtml(p.code)}','canvas')">Kanvas</button>` : ''}
+                    ${c.poster && c.poster !== 'Yok' ? `<button type="button" class="${isPoster ? 'on' : ''}" onclick="toggleCoverOrCanvas('${escapeHtml(p.code)}','poster')">Poster</button>` : ''}
                 </div>` : ''}
                 ${noteObj ? `<div class="text-[9px] text-amber-800 bg-amber-50 border border-amber-200/80 rounded px-1.5 py-0.5 truncate" title="${escapeHtml(noteObj.text)}">${escapeHtml(noteObj.text)}</div>` : ''}
             </div>
@@ -671,6 +681,7 @@ async function saveSelectionToBackend(finalize = false) {
             selected_filenames: selectedFilenames,
             cover_code: c.coverCode || '',
             canvas_code: c.canvasCode || '',
+            poster_code: c.posterCode || '',
             notes: c.notes || [],
             finalize
         })
@@ -723,6 +734,9 @@ async function toggleCoverOrCanvas(code, kind) {
     if (kind === 'cover') {
         c.coverCode = c.coverCode === code ? '' : code;
         showToast(c.coverCode ? `${code} albüm kapağı seçildi.` : 'Albüm kapağı kaldırıldı.', 'check-circle');
+    } else if (kind === 'poster') {
+        c.posterCode = c.posterCode === code ? '' : code;
+        showToast(c.posterCode ? `${code} poster seçildi.` : 'Poster seçimi kaldırıldı.', 'check-circle');
     } else {
         c.canvasCode = c.canvasCode === code ? '' : code;
         showToast(c.canvasCode ? `${code} kanvas tablo seçildi.` : 'Kanvas seçimi kaldırıldı.', 'check-circle');

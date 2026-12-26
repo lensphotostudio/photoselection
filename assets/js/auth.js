@@ -181,6 +181,8 @@ function mapCustomerRow(r) {
         paid: Number(r.paid || 0),
         coverCode: r.cover_code || '',
         canvasCode: r.canvas_code || '',
+        posterCode: r.poster_code || '',
+        preparing: Boolean(r.preparing),
         heroPhoto: r.hero_photo || '',
         hddPath: r.hdd_path || '',
         designFolderPath: r.design_folder_path || '',
