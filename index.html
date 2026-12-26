@@ -1,9 +1,18 @@
 <!DOCTYPE html>
 <html lang="tr">
+<link rel="icon" href="./assets/ikon-512.png">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Lens Fotoğrafçılık — Stüdyo Yönetim ve Online Müşteri Galeri Sistemi</title>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Lens">
+    <script>
+    // Ana ekrandan açılınca oturum hatırlansın
+    if (navigator.standalone && !sessionStorage.getItem('lens_token')) {
+        try { Object.entries(JSON.parse(localStorage.getItem('lens_keep') || '{}')).forEach(([k, v]) => sessionStorage.setItem(k, v)); } catch (e) {}
+    }
+    </script>
     <script src="./assets/js/config.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -506,6 +515,7 @@
     <script src="./assets/js/extra.js"></script>
     <script src="./assets/js/panel.js"></script>
     <script src="./assets/js/push.js"></script>
+    <script src="./assets/js/mobile.js"></script>
     <script src="./assets/js/album.js"></script>
     <script src="./assets/js/fit.js"></script>
 </body>

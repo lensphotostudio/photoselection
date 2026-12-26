@@ -182,7 +182,7 @@ setInterval(() => { if (AUTH_ROLE === 'admin' && !waBox.classList.contains('hidd
 setTimeout(async () => {
     try {
         const d = await (await fetch(`${API_BASE}/api/status`)).json();
-        if (d.version !== 19) document.body.insertAdjacentHTML('afterbegin', '<div style="position:fixed;bottom:0;left:0;right:0;z-index:200;background:#b91c1c;color:#fff;padding:10px;text-align:center;font-weight:700">Sunucu eski sürümde: yeni sunucu klasörünü kopyalayıp yeniden başlatın. Ayarlar aksi halde kaydedilmez.</div>');
+        if (d.version !== 20) document.body.insertAdjacentHTML('afterbegin', '<div style="position:fixed;bottom:0;left:0;right:0;z-index:200;background:#b91c1c;color:#fff;padding:10px;text-align:center;font-weight:700">Sunucu eski sürümde: yeni sunucu klasörünü kopyalayıp yeniden başlatın. Ayarlar aksi halde kaydedilmez.</div>');
     } catch (_) {}
 }, 1500);
 
