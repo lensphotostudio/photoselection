@@ -220,30 +220,59 @@ setInterval(() => {
     apiFetch('/api/ping', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ doing: currentDoing() }) }).catch(() => {});
 }, 10000);
 
-// Genel Bakış: İşlemde Olanlar
+// Genel Bakış: İşlemde olanlar, aşamalar ve son hareketler (yan yana sekmeler)
 const liveCard = document.createElement('div');
 liveCard.className = 'p-4 rounded-2xl bg-white border border-slate-200 space-y-3';
-liveCard.innerHTML = '<div class="flex gap-2"><button type="button"></button><button type="button"></button></div><div class="space-y-2 text-xs"></div>';
+liveCard.innerHTML = '<div class="flex flex-wrap gap-2"></div><div class="space-y-2 text-xs"></div>';
 document.getElementById('sec-dashboard').appendChild(liveCard);
 let liveTab = 0;
 let liveData = { online: [], recent: [] };
-function paintLive() {
-    const list = liveCard.lastElementChild;
-    liveCard.querySelectorAll('button').forEach((b, i) => {
-        b.textContent = i ? 'Son hareketler' : `İşlemde olanlar (${liveData.online.length})`;
-        b.className = 'px-4 py-2 rounded-xl text-xs font-bold ' + (i === liveTab ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-600');
-    });
-    const rows = liveTab ? liveData.recent : liveData.online;
-    list.innerHTML = rows.length ? rows.map(r => `<div onclick="openCustomerDetail(${Number(r.id)})" class="flex justify-between gap-3 p-3 rounded-xl bg-slate-50 cursor-pointer">
-        <span>${liveTab ? '' : '🟢 '}<b>${escapeHtml(r.name)}</b> (${escapeHtml(r.who)}) · ${escapeHtml(liveTab ? r.action : r.doing)}</span>
-        <span class="shrink-0 font-bold text-slate-500">${liveTab ? new Date(r.at).toLocaleString('tr-TR') : `${r.count}/${r.quota} seçildi`}</span></div>`).join('')
-        : `<div class="text-center text-slate-400 py-4">${liveTab ? 'Henüz hareket yok.' : 'Şu an içeride kimse yok.'}</div>`;
+const byStatus = (...list) => c => list.includes(c.status);
+const liveTabs = [
+    ['İşlemde olanlar'],
+    ['Fotoğraflar yüklendi', c => c.status === 'Fotoğraflar yüklendi' && !c.selectedCount],
+    ['Seçim yapıyor', c => c.status === 'Fotoğraflar yüklendi' && c.selectedCount > 0],
+    ['Seçim tamamlandı', byStatus('Seçim tamamlandı', 'Düzenleme yapılıyor')],
+    ['Tasarım gönderildi', byStatus('Tasarım onay bekliyor')],
+    ['Tasarım onaylandı', byStatus('Tasarım onaylandı', 'Baskıda', 'Teslimata hazır')],
+    ['Teslim edildi', byStatus('Teslim edildi')],
+    ['Son hareketler']
+];
+const liveButtons = liveTabs.map((_, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.onclick = () => { liveTab = i; paintLive(); };
+    liveCard.firstElementChild.appendChild(b);
+    return b;
+});
+function liveRow(id, left, right) {
+    return `<div onclick="openCustomerDetail(${Number(id)})" class="flex justify-between gap-3 p-3 rounded-xl bg-slate-50 cursor-pointer"><span>${left}</span><span class="shrink-0 font-bold text-slate-500">${right}</span></div>`;
 }
-liveCard.querySelectorAll('button').forEach((b, i) => b.onclick = () => { liveTab = i; paintLive(); });
+function paintLive() {
+    liveButtons.forEach((b, i) => {
+        const [name, match] = liveTabs[i];
+        const count = match ? customers.filter(match).length : i === 0 ? liveData.online.length : null;
+        b.textContent = count === null ? name : `${name} (${count})`;
+        b.className = 'px-3 py-2 rounded-xl text-xs font-bold ' + (i === liveTab ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-600');
+    });
+    const [name, match] = liveTabs[liveTab];
+    let rows;
+    if (match) {
+        rows = customers.filter(match).map(c => liveRow(c.id, `<b>${escapeHtml(c.name)}</b> · ${escapeHtml(liveTab === 2 ? 'Seçim yapıyor' : c.status)}`, `${c.selectedCount}/${c.quota} seçildi`));
+    } else if (liveTab === 0) {
+        rows = liveData.online.map(r => liveRow(r.id, `🟢 <b>${escapeHtml(r.name)}</b> (${escapeHtml(r.who)}) · ${escapeHtml(r.doing)}`, `${r.count}/${r.quota} seçildi`));
+    } else {
+        rows = liveData.recent.map(r => liveRow(r.id, `<b>${escapeHtml(r.name)}</b> (${escapeHtml(r.who)}) · ${escapeHtml(r.action)}`, new Date(r.at).toLocaleString('tr-TR')));
+    }
+    const empty = match ? `${name} aşamasında müşteri yok.` : liveTab ? 'Henüz hareket yok.' : 'Şu an içeride kimse yok.';
+    liveCard.lastElementChild.innerHTML = rows.length ? rows.join('') : `<div class="text-center text-slate-400 py-4">${escapeHtml(empty)}</div>`;
+}
 async function loadLive() {
     if (!AUTH_TOKEN || AUTH_ROLE !== 'admin' || document.hidden || !liveCard.offsetParent) return;
-    const res = await apiFetch('/api/live');
-    if (res.ok) { liveData = await res.json(); paintLive(); }
+    const [live, list] = await Promise.all([apiFetch('/api/live'), apiFetch('/api/customers')]);
+    if (live.ok) liveData = await live.json();
+    if (list.ok) customers.splice(0, customers.length, ...(await list.json()).map(mapCustomerRow));
+    paintLive();
 }
 paintLive();
 setInterval(() => loadLive().catch(() => {}), 5000);

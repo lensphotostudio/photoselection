@@ -25,13 +25,13 @@ function setAdminSection(sec) {
         b.className = act ? 'admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition bg-brand-50 text-brand-700' : 'admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 hover:bg-slate-50';
     });
     const titles = {
-        dashboard: 'Genel Bakış',
+        dashboard: 'Bugün',
         notifications: 'Akıllı Bildirimler',
         calendar: 'Takvim & Çakışma',
         customers: 'Müşteriler & Galeriler',
         packages: 'Paketler',
         accounting: 'Muhasebe & Gider',
-        whatsapp: 'WhatsApp & Ayarlar'
+        whatsapp: 'Ayarlar'
     };
     document.getElementById('adminPageTitle').textContent = titles[sec] || 'Yönetim';
     toggleSidebar(false);

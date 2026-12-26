@@ -174,6 +174,7 @@ function mapCustomerRow(r) {
         lockTimerEnd: r.lock_timer_end || null,
         selectedCount: r.selected_count || 0,
         lastSeen: r.last_seen || '',
+        pushOn: Boolean(r.push_on),
         stageAt: r.stage_updated_at || '',
         status: r.status || 'Rezervasyon alındı',
         price: Number(r.price || 0),
